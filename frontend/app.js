@@ -37,6 +37,11 @@ const state = {
 const INDUSTRY_SHOWCASE_DATA = {
   construction_civil_engineering: {
     title: 'Construction / Civil Engineering',
+    bizName: 'Skyline Civil Constructors',
+    subtext: "Tell me about upcoming project milestones, equipment arrivals, or team wins, and I'll build your monthly drafts.",
+    observances: ['🏗️ Careers in Construction Month (Oct 1-31)', '👷 World Architecture Day (Oct 5)'],
+    userMsg: 'We poured foundation on the Midtown bridge project this week and welcomed 3 new civil project engineers.',
+    socoReply: '🚀 Excellent milestones! I drafted <strong>3 tailored post concepts</strong> celebrating team growth and highlighting structural safety standards.',
     icon: '🏗️',
     badge: 'Infrastructure & Heavy Civil',
     tone: 'Professional, confident, and informative',
@@ -49,7 +54,7 @@ const INDUSTRY_SHOWCASE_DATA = {
     ],
     post: {
       platform: 'LinkedIn',
-      date: 'Week 1 • Project Milestone',
+      date: 'Week 1 • Engineering Milestone & Team Spotlight',
       body: 'Excited to report foundation pour complete on the Midtown Bridge project! With 3 new civil project engineers on site, our team continues to build the infrastructure Atlanta relies on every day with safety first.',
       tags: '#CivilEngineering #Infrastructure #AtlantaConstruction #WorkplaceSafety',
     },
@@ -57,6 +62,11 @@ const INDUSTRY_SHOWCASE_DATA = {
   },
   nonprofit: {
     title: 'Nonprofit & Philanthropy',
+    bizName: 'HopeWorks Global Community',
+    subtext: "Tell me about your donor drives, volunteer rallies, or verified community impact milestones.",
+    observances: ['🌍 World Food Day (Oct 16)', '🤝 Global Diversity Awareness Month (Oct 1-31)'],
+    userMsg: 'Our clean water mobile pantry reached 380 local families this weekend, and our annual matching gala tickets launch Tuesday.',
+    socoReply: '🌟 Tremendous impact! I drafted <strong>3 donor-inspiring posts</strong> spotlighting volunteer drivers and opening matching campaign contributions.',
     icon: '🤝',
     badge: 'Community Impact & Mission-Driven',
     tone: 'Compassionate, urgent, and community-centered',
@@ -69,14 +79,19 @@ const INDUSTRY_SHOWCASE_DATA = {
     ],
     post: {
       platform: 'Instagram',
-      date: 'Week 1 • Community Impact',
+      date: 'Week 1 • Community Impact Spotlight',
       body: 'Because of your generous support, 380 local families received warm meals and fresh groceries this weekend! Swipe to see how volunteer drivers packed our mobile pantry van. Tap the link in bio to help us reach our $5,000 monthly matching goal.',
       tags: '#NonprofitWork #CommunityCare #EndHunger #MakeADifference',
     },
     demoBtnText: '⚡ Launch Nonprofit Interactive Demo',
   },
   restaurant: {
-    title: 'Restaurant / Café & Dining',
+    title: 'Restaurant & Food Service / Café',
+    bizName: 'Bella Cucina Bistro',
+    subtext: "Tell me about seasonal menu additions, chef specials, weekend tastings, or patio celebrations.",
+    observances: ['🍝 National Pasta Day (Oct 17)', '🍷 National Seafood Month (Oct 1-31)'],
+    userMsg: "Fresh out of the wood-fired brick oven: our heirloom Margherita with cold-pressed olive oil, plus Friday wine tasting slots.",
+    socoReply: '🔥 Mouthwatering updates! I drafted <strong>3 sensory-rich posts</strong> celebrating culinary craftsmanship, local basil harvest, and table reservations.',
     icon: '🍽️',
     badge: 'Sensory Dining & Local Foodie',
     tone: 'Friendly, engaging, and conversational',
@@ -89,14 +104,19 @@ const INDUSTRY_SHOWCASE_DATA = {
     ],
     post: {
       platform: 'Instagram',
-      date: 'Week 1 • Culinary Showcase',
-      body: 'Fresh out of the wood-fired brick oven! 🔥 Tonight\'s heirloom Margherita is finished with cold-pressed olive oil and sweet basil harvested this morning. Grab a booth before the dough runs out! What\'s your must-have weekend slice?',
+      date: 'Week 1 • Culinary Showcase & Special',
+      body: "Fresh out of the wood-fired brick oven! 🔥 Tonight's heirloom Margherita is finished with cold-pressed olive oil and sweet basil harvested this morning. Grab a booth before the dough runs out! What's your must-have weekend slice?",
       tags: '#WoodFiredPizza #FoodieFavorites #AtlantaDining #FarmToTableEats',
     },
     demoBtnText: '⚡ Launch Restaurant Interactive Demo',
   },
   law_office: {
-    title: 'Law Office & Legal Services',
+    title: 'Law Office & Legal Practice',
+    bizName: 'Sterling & Partners Legal',
+    subtext: "Tell me about regulatory changes, courtroom wins, client advisory seminars, or practice recognitions.",
+    observances: ['⚖️ National Pro Bono Week (Oct 20-26)', '🔒 Cybersecurity Awareness Month (Oct 1-31)'],
+    userMsg: 'New commercial leasing rate escalation statutes take effect in Georgia next month, and our senior partner was named Super Lawyer.',
+    socoReply: '📜 Authoritative insight! I drafted <strong>3 high-trust thought leadership posts</strong> breaking down commercial tenant protective checkpoints.',
     icon: '⚖️',
     badge: 'Authority & Client Advocacy',
     tone: 'Professional, authoritative, and client-reassuring',
@@ -109,14 +129,19 @@ const INDUSTRY_SHOWCASE_DATA = {
     ],
     post: {
       platform: 'LinkedIn',
-      date: 'Week 1 • Legal Insight',
+      date: 'Week 1 • Commercial Leasing Advisory',
       body: 'Did you know that in commercial lease agreements, an ambiguous escalation clause can trigger unexpected 15% rate increases? Before signing, review our three vital protective checkpoints every tenant operator should examine.',
       tags: '#BusinessLaw #CommercialLeasing #LegalAdvice #ContractReview',
     },
     demoBtnText: '⚡ Launch Law Office Interactive Demo',
   },
   real_estate: {
-    title: 'Real Estate & Property',
+    title: 'Real Estate',
+    bizName: 'Oakwood Luxury Realty',
+    subtext: "Tell me about luxury listings, open houses, price adjustments, or neighborhood market statistics.",
+    observances: ['🏡 National Community Planning Month (Oct 1-31)', '🗺️ World Habitat Day (Oct 5)'],
+    userMsg: "Just listed a $1.8M estate in Oakwood Hills with an entertainer's chef kitchen, and hosting an open tour this Saturday 1-4 PM.",
+    socoReply: '✨ Breathtaking listing! I drafted <strong>3 luxury narrative posts</strong> with walkthrough highlights, sunset patio imagery, and open house invitations.',
     icon: '🏡',
     badge: 'High-Ticket Visuals & Local Authority',
     tone: 'Professional, aspirational, and community-centered',
@@ -129,14 +154,19 @@ const INDUSTRY_SHOWCASE_DATA = {
     ],
     post: {
       platform: 'Instagram',
-      date: 'Week 1 • Just Listed',
-      body: '✨ Just listed in historic Oakwood Hills! 4 beds, 3 baths, and an entertainer\'s backyard built for sunset dinners. Swipe through the chef\'s kitchen, or join us this Saturday 1-4 PM for the open tour. What\'s your favorite detail?',
+      date: 'Week 1 • Just Listed Walkthrough',
+      body: "✨ Just listed in historic Oakwood Hills! 4 beds, 3 baths, and an entertainer's backyard built for sunset dinners. Swipe through the chef's kitchen, or join us this Saturday 1-4 PM for the open tour. What's your favorite detail?",
       tags: '#OakwoodHillsRealEstate #JustListed #DreamHomeFinder #AtlantaHomes',
     },
     demoBtnText: '⚡ Launch Real Estate Interactive Demo',
   },
   ecommerce_retail: {
-    title: 'E-commerce & Retail',
+    title: 'E-commerce / Retail',
+    bizName: 'Modern Haven Apparel',
+    subtext: "Tell me about new capsule drops, subscriber VIP promos, styling guides, or flash inventory updates.",
+    observances: ['🛍️ National Handbag Day (Oct 10)', '🏷️ Get to Know Your Customers Day (Oct 15)'],
+    userMsg: 'The Autumn Linen Capsule is officially here with European flax essentials, and small batch stock is 40% reserved.',
+    socoReply: '🍂 High conversion momentum! I drafted <strong>3 urgency-focused shopping posts</strong> with styled day-to-night lookbooks and direct product tags.',
     icon: '🛍️',
     badge: 'Conversion-Focused & Seasonal',
     tone: 'Vibrant, trendy, and conversion-focused',
@@ -149,14 +179,19 @@ const INDUSTRY_SHOWCASE_DATA = {
     ],
     post: {
       platform: 'Instagram',
-      date: 'Week 1 • New Collection',
+      date: 'Week 1 • Autumn Capsule Drop',
       body: 'The Autumn Capsule is officially here! 🍂 Crafted from sustainable European linen, designed to effortlessly take you from morning coffee to evening rooftop dinners. Tap the tag in bio to shop before small batch inventory sells out.',
       tags: '#CapsuleWardrobe #SustainableStyle #LinenEssentials #NewDrop',
     },
     demoBtnText: '⚡ Launch E-Commerce Interactive Demo',
   },
   beauty_salon: {
-    title: 'Beauty, Salon & Spa',
+    title: 'Beauty / Salon',
+    bizName: 'Luxe Glow Salon & Spa',
+    subtext: "Tell me about color transformations, stylist schedule openings, skincare rituals, or product promotions.",
+    observances: ['💇 National Hair Day (Oct 1)', '💆 National Aesthetician Day (Oct 15)'],
+    userMsg: 'Master Stylist Elena just perfected a multi-dimensional honey balayage with Olaplex, with 2 appointment slots open next Thursday.',
+    socoReply: '🍯 Gorgeous transformation! I drafted <strong>3 client-booking showcase posts</strong> featuring multi-slide before/after reels and booking reminders.',
     icon: '💇',
     badge: 'Visual Transformations & Self-Care',
     tone: 'Glamorous, welcoming, and confidence-boosting',
@@ -176,7 +211,12 @@ const INDUSTRY_SHOWCASE_DATA = {
     demoBtnText: '⚡ Launch Beauty & Salon Interactive Demo',
   },
   fitness_healthcare: {
-    title: 'Fitness & Healthcare',
+    title: 'Fitness / Healthcare',
+    bizName: 'Apex Performance & Health',
+    subtext: "Tell me about training challenges, mobility clinics, member achievements, or physical therapy advice.",
+    observances: ['🏋️ National Physical Therapy Month (Oct 1-31)', '🧠 World Mental Health Day (Oct 10)'],
+    userMsg: "Form Check Friday trap-bar deadlift breakdown is live, plus Coach Marcus's hip mobility workshop begins tomorrow morning.",
+    socoReply: '💪 Powerful guidance! I drafted <strong>3 high-retention coaching posts</strong> emphasizing spine safety, ground force mechanics, and class signups.',
     icon: '💪',
     badge: 'Evidence-Based & Motivational',
     tone: 'Empowering, motivational, and credible',
@@ -189,14 +229,19 @@ const INDUSTRY_SHOWCASE_DATA = {
     ],
     post: {
       platform: 'Instagram',
-      date: 'Week 1 • Form & Movement',
-      body: 'Form check Friday! 🏋️‍♂️ When loading your trap-bar deadlift, focus on driving the floor away through your heels rather than pulling with your lower back. Your spine will thank you! Drop your personal best below or try Coach Marcus\'s mobility class tomorrow.',
+      date: 'Week 1 • Form & Movement Guide',
+      body: "Form check Friday! 🏋️‍♂️ When loading your trap-bar deadlift, focus on driving the floor away through your heels rather than pulling with your lower back. Your spine will thank you! Drop your personal best below or try Coach Marcus's mobility class tomorrow.",
       tags: '#StrengthTraining #FormCheckFriday #FitnessMotivation #MobilityWorkout',
     },
     demoBtnText: '⚡ Launch Fitness Interactive Demo',
   },
   education: {
-    title: 'Education & Learning',
+    title: 'Education',
+    bizName: 'Horizon STEM Academy',
+    subtext: "Tell me about student project awards, open house tours, faculty research, or admissions timelines.",
+    observances: ["📚 World Teachers' Day (Oct 5)", '🔬 National STEM/STEAM Day (Oct 8)'],
+    userMsg: 'Our junior robotics rover team took 1st place in regional qualifiers, and virtual open house registrations open this Tuesday.',
+    socoReply: '🎓 Inspiring achievement! I drafted <strong>3 community celebration posts</strong> honoring student innovation and guiding prospective parents.',
     icon: '🎓',
     badge: 'Academic Breakthroughs & Student Life',
     tone: 'Inspiring, knowledgeable, and encouraging',
@@ -209,7 +254,7 @@ const INDUSTRY_SHOWCASE_DATA = {
     ],
     post: {
       platform: 'LinkedIn',
-      date: 'Week 1 • Academic Excellence',
+      date: 'Week 1 • Academic Excellence & Awards',
       body: 'Curiosity in action! 🔬 Our junior robotics team just qualified for regional finals with their autonomous rover built entirely in our lab. Huge congratulations to our student innovators! Learn how our hands-on STEM curriculum prepares future leaders—virtual open house this Tuesday.',
       tags: '#STEMEducation #StudentSuccess #RoboticsTeam #FutureEngineers #HigherEd',
     },
@@ -332,31 +377,27 @@ function updateIndustryShowcase(industryKey) {
   const data = INDUSTRY_SHOWCASE_DATA[industryKey] || INDUSTRY_SHOWCASE_DATA.construction_civil_engineering;
   state.selectedIndustry = industryKey;
 
-  // Icon, Title, Badge, Tone, Description
-  const iconEl = document.getElementById('showcase-icon');
-  if (iconEl) iconEl.textContent = data.icon;
+  // Illustrated Mockup Left Column Bindings
+  const bizEl = document.getElementById('demo-biz-name');
+  if (bizEl) bizEl.textContent = data.bizName || 'Skyline Civil Constructors';
 
-  const titleEl = document.getElementById('showcase-title');
-  if (titleEl) titleEl.textContent = data.title;
+  const subEl = document.getElementById('demo-subtext');
+  if (subEl) subEl.textContent = data.subtext || "Tell me about upcoming project milestones, equipment arrivals, or team wins, and I'll build your monthly drafts.";
 
-  const badgeEl = document.getElementById('showcase-badge');
-  if (badgeEl) badgeEl.textContent = data.badge;
-
-  const toneEl = document.getElementById('showcase-tone');
-  if (toneEl) toneEl.textContent = `Tone: ${data.tone}`;
-
-  const descEl = document.getElementById('showcase-desc');
-  if (descEl) descEl.textContent = data.desc;
-
-  // Features list
-  const featEl = document.getElementById('showcase-features');
-  if (featEl) {
-    featEl.innerHTML = data.features
-      .map(f => `<li><span class="check-icon">✓</span> ${escapeHtml(f)}</li>`)
+  const obsBox = document.getElementById('demo-obs-chips');
+  if (obsBox && data.observances) {
+    obsBox.innerHTML = data.observances
+      .map(o => `<span class="demo-obs-chip">${escapeHtml(o)}</span>`)
       .join('');
   }
 
-  // Sample Post
+  const userMsgEl = document.getElementById('demo-user-msg');
+  if (userMsgEl) userMsgEl.textContent = data.userMsg || data.post.body;
+
+  const replyEl = document.getElementById('demo-soco-reply');
+  if (replyEl) replyEl.innerHTML = data.socoReply || `🚀 Excellent milestones! I drafted <strong>3 tailored post concepts</strong> celebrating team growth and highlighting structural safety standards.`;
+
+  // Sample Post elements (used in both desktop mockup & mobile preview)
   const platEl = document.getElementById('showcase-post-platform');
   if (platEl) {
     platEl.textContent = data.post.platform;
@@ -372,6 +413,17 @@ function updateIndustryShowcase(industryKey) {
   const tagsEl = document.getElementById('showcase-post-tags');
   if (tagsEl) tagsEl.textContent = data.post.tags;
 
+  // Mobile preview card
+  const mobPlat = document.getElementById('mob-post-platform');
+  if (mobPlat) {
+    mobPlat.textContent = data.post.platform;
+    mobPlat.className = `platform-chip chip-${data.post.platform.toLowerCase()}`;
+  }
+  const mobDate = document.getElementById('mob-post-date');
+  if (mobDate) mobDate.textContent = data.post.date;
+  const mobBody = document.getElementById('mob-post-body');
+  if (mobBody) mobBody.textContent = `"${data.post.body}"`;
+
   // Demo CTA Button
   const demoBtn = document.getElementById('btn-showcase-demo');
   if (demoBtn) {
@@ -385,12 +437,35 @@ function updateIndustryShowcase(industryKey) {
     sel.value = industryKey;
   }
 
-  // Sync Chips Active State
+  // Sync Chips Active State (if chips are present)
   document.querySelectorAll('.ind-chip-btn').forEach(btn => {
     const isTarget = btn.dataset.industry === industryKey;
     btn.classList.toggle('active', isTarget);
     btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
   });
+
+  // Legacy & test compatibility elements
+  const iconEl = document.getElementById('showcase-icon');
+  if (iconEl) iconEl.textContent = data.icon;
+
+  const titleEl = document.getElementById('showcase-title');
+  if (titleEl) titleEl.textContent = data.title;
+
+  const badgeEl = document.getElementById('showcase-badge');
+  if (badgeEl) badgeEl.textContent = data.badge;
+
+  const toneEl = document.getElementById('showcase-tone');
+  if (toneEl) toneEl.textContent = `Tone: ${data.tone}`;
+
+  const descEl = document.getElementById('showcase-desc');
+  if (descEl) descEl.textContent = data.desc;
+
+  const featEl = document.getElementById('showcase-features');
+  if (featEl) {
+    featEl.innerHTML = data.features
+      .map(f => `<li><span class="check-icon">✓</span> ${escapeHtml(f)}</li>`)
+      .join('');
+  }
 }
 
 // ============================================================================
@@ -1642,10 +1717,34 @@ function bindEvents() {
     });
   });
 
-  // Hero Actions
+  // Hero Actions (Request Beta Access)
   document.getElementById('hero-get-started-btn')?.addEventListener('click', () => {
-    document.getElementById('industries-selection')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('beta-signup')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('landing-beta-email')?.focus();
   });
+
+  // Bottom Beta Signup Form
+  const betaForm = document.getElementById('landing-beta-form');
+  if (betaForm) {
+    betaForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const emailInput = document.getElementById('landing-beta-email');
+      const feedbackEl = document.getElementById('landing-beta-feedback');
+      const email = emailInput?.value.trim();
+      if (!email) return;
+
+      if (feedbackEl) {
+        feedbackEl.textContent = `🎉 Thank you! Beta access requested for ${email}. Complete your profile below.`;
+        feedbackEl.classList.remove('hidden');
+      }
+
+      const regEmail = document.getElementById('reg-email');
+      if (regEmail) regEmail.value = email;
+      await prefillSampleInvitation();
+      setAuthModalTab('signup');
+      openModal('auth-modal');
+    });
+  }
 
   // Trio feature cards
   document.getElementById('trio-content-ideas')?.addEventListener('click', () => openModal('demo-modal'));

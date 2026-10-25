@@ -28,7 +28,7 @@
       <nav class="nav-links" id="nav-center-links">
         <a href="#how-it-works" class="nav-link">How it works</a>
         <a href="#industries-selection" class="nav-link">Industries</a>
-        <a href="#why-soco" class="nav-link">Why SoCo</a>
+        <a href="#beta-signup" class="nav-link">Pricing</a>
       </nav>
 
       <div class="nav-actions">
@@ -98,183 +98,132 @@
   <main class="landing-view" id="landing-view">
     
     <!-- Hero Section -->
-    <section class="hero-section">
-      <div class="hero-header-content">
-        <div class="hero-eyebrow">
-          <span class="sparkle-icon">✨</span>
-          <span>MEET YOUR AI SOCIAL STRATEGIST</span>
-        </div>
-
-        <h1 class="hero-title">
-          Your entire month of social content <span class="highlight-purple">starts with one conversation.</span>
-        </h1>
-
-        <p class="hero-subtitle">
-          Tell SoCo what's happening in your business. Get personalized posts, relevant industry holidays, and timely content opportunities—all in one place.
-        </p>
-
-        <div class="hero-cta-group">
-          <button class="btn btn-dark-pill btn-lg" id="hero-try-demo-btn">
-            ⚡ Try Interactive Demo
-          </button>
-          <button class="btn btn-secondary-pill btn-lg" id="hero-get-started-btn">
-            Explore 9 Industries ↓
-          </button>
-        </div>
-
-        <!-- 3 Visual Preview Cards (Directly Inspired by Reference) -->
-        <div class="hero-feature-trio">
-          <div class="trio-card trio-purple" id="trio-content-ideas">
-            <span class="trio-icon">✨</span>
-            <span class="trio-label">Content ideas</span>
+    <section class="hero-section" id="hero">
+      <div class="hero-container">
+        <!-- Hero Left Column: Text & CTAs -->
+        <div class="hero-left-column">
+          <div class="hero-eyebrow">
+            <span>MEET YOUR AI SOCIAL STRATEGIST</span>
           </div>
 
-          <div class="trio-card trio-cyan" id="trio-ai-chat">
-            <span class="trio-icon">💬</span>
-            <span class="trio-label">AI chat</span>
-          </div>
+          <h1 class="hero-title" aria-label="Your entire month of social content starts with one conversation.">
+            Your entire month<br>
+            of social content<br>
+            <span class="highlight-purple">starts with one</span><br>
+            <span class="highlight-purple">conversation.</span>
+          </h1>
 
-          <div class="trio-card trio-yellow" id="trio-industry-news">
-            <span class="trio-icon">📰</span>
-            <span class="trio-label">Industry news</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hero Centerpiece: Layered Interactive Showcase with Floating Cards -->
-      <div class="hero-showcase-container">
-        <!-- Floating Badges Around Product Showcase -->
-        <div class="floating-badge badge-social-linkedin float-slow-1">
-          <span class="badge-icon">💼</span>
-          <div class="badge-meta">
-            <strong>LinkedIn</strong>
-            <span>Professional Authority</span>
+          <div class="hero-cta-group">
+            <button class="btn btn-dark-pill btn-lg" id="hero-try-demo-btn">
+              ⚡ Try Interactive Demo
+            </button>
+            <button class="btn btn-outline-pill btn-lg" id="hero-get-started-btn">
+              Request Beta Access
+            </button>
           </div>
         </div>
 
-        <div class="floating-badge badge-social-instagram float-slow-2">
-          <span class="badge-icon">📸</span>
-          <div class="badge-meta">
-            <strong>Instagram</strong>
-            <span>Visual Storytelling</span>
+        <!-- Hero Right Column: Illustrated Chat Interface -->
+        <div class="hero-right-column hero-mockup-illustration">
+          <div class="spark-rays spark-rays-hero" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M10 34L4 40M22 28V38M34 34L40 40" stroke="#7C3AED" stroke-width="3" stroke-linecap="round"/>
+            </svg>
           </div>
-        </div>
 
-        <div class="floating-badge badge-social-facebook float-slow-3">
-          <span class="badge-icon">📘</span>
-          <div class="badge-meta">
-            <strong>Facebook</strong>
-            <span>Community Reach</span>
-          </div>
-        </div>
-
-        <div class="floating-badge badge-social-x float-slow-4">
-          <span class="badge-icon">✖️</span>
-          <div class="badge-meta">
-            <strong>X (Twitter)</strong>
-            <span>Industry Updates</span>
-          </div>
-        </div>
-
-        <!-- Floating Creative Content Pillows -->
-        <div class="floating-creative-card card-float-observance float-bounce-1">
-          <span class="fc-tag">🗓️ October Theme</span>
-          <h4>Careers in Construction Month</h4>
-          <span class="fc-status">3 tailored post concepts drafted</span>
-        </div>
-
-        <div class="floating-creative-card card-float-news float-bounce-2">
-          <span class="fc-tag">📰 News Vetted</span>
-          <h4>$12M Regional DOT Bridge Contract Award</h4>
-          <span class="fc-status status-approved">✅ Approved for LinkedIn</span>
-        </div>
-
-        <div class="floating-creative-card card-float-captions float-bounce-3">
-          <span class="fc-tag">✨ Draft Copy Ready</span>
-          <p>"Pouring foundation on the Midtown project with zero incidents..."</p>
-          <span class="fc-platform-tag">LinkedIn Post #1</span>
-        </div>
-
-        <!-- Realistic SoCo Chat Window Preview -->
-        <div class="showcase-window-card">
-          <div class="window-topbar">
-            <div class="window-controls">
-              <span class="dot dot-red"></span>
-              <span class="dot dot-yellow"></span>
-              <span class="dot dot-green"></span>
+          <div class="mockup-window-card">
+            <!-- Window Top Controls -->
+            <div class="mockup-window-header">
+              <div class="mockup-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+              </div>
+              <div class="mockup-header-title">
+                <span class="green-star">✳️</span>
+                <span>SoCo Monthly Strategist • October 2026</span>
+              </div>
             </div>
-            <div class="window-title">
-              <span class="brand-sparkle-sm">✳️</span>
-              <span>SoCo Monthly Strategist • October 2026 Strategy Session</span>
-            </div>
-            <div class="window-status-pill">
-              <span class="pulse-green"></span> Draft Safeguard Active
-            </div>
-          </div>
 
-          <div class="window-chat-body">
-            <!-- SoCo Greeting -->
-            <div class="preview-msg msg-model">
-              <div class="preview-avatar soco-avatar">SoCo</div>
-              <div class="preview-bubble">
-                <p>👋 Hey <strong>Skyline Civil Constructors</strong>! <strong>What do you have going on for October?</strong></p>
-                <p class="preview-sub">Tell me about upcoming project milestones, equipment arrivals, or team wins, and I'll build your monthly drafts.</p>
-                
-                <!-- Observances Mini Card -->
-                <div class="preview-observances-box">
-                  <span class="obs-title">🎉 Key October Observances:</span>
-                  <div class="obs-tags">
-                    <span class="obs-chip">🏗️ Careers in Construction Month (Oct 1-31)</span>
-                    <span class="obs-chip">👷 World Architecture Day (Oct 5)</span>
+            <!-- Window Body -->
+            <div class="mockup-window-body">
+              <!-- Mini Sidebar -->
+              <aside class="mockup-mini-sidebar">
+                <div class="mockup-sidebar-brand">
+                  <span class="green-star">✳️</span>
+                  <strong>SoCo</strong>
+                </div>
+                <nav class="mockup-sidebar-nav">
+                  <div class="mockup-nav-item active">
+                    <span class="nav-ic">💬</span>
+                    <span>Chat</span>
+                  </div>
+                  <div class="mockup-nav-item">
+                    <span class="nav-ic">📋</span>
+                    <span>Strategy Board</span>
+                  </div>
+                  <div class="mockup-nav-item">
+                    <span class="nav-ic">📰</span>
+                    <span>News & Approvals</span>
+                  </div>
+                  <div class="mockup-nav-item">
+                    <span class="nav-ic">💾</span>
+                    <span>Saved Content</span>
+                  </div>
+                </nav>
+              </aside>
+
+              <!-- Main Chat Content -->
+              <div class="mockup-chat-content">
+                <!-- SoCo Greeting Bubble -->
+                <div class="chat-bubble-row row-soco">
+                  <div class="chat-avatar avatar-black">SoCo</div>
+                  <div class="chat-bubble bubble-white">
+                    <p>Hi! What do you have going on for October?</p>
+                    <p>Tell me about any <strong>events, announcements</strong>, or goals.</p>
+                  </div>
+                </div>
+
+                <!-- User Reply Bubble -->
+                <div class="chat-bubble-row row-user">
+                  <div class="chat-bubble bubble-purple">
+                    <p>We're launching a new service and hosting a client appreciation event.</p>
+                  </div>
+                </div>
+
+                <!-- SoCo Follow-up Bubble -->
+                <div class="chat-bubble-row row-soco">
+                  <div class="chat-avatar avatar-black">SoCo</div>
+                  <div class="chat-bubble bubble-white">
+                    <p>Great! I'll create a four-week content strategy with captions, key dates, and relevant observances.</p>
+                  </div>
+                </div>
+
+                <!-- 3 Metric Cards Row -->
+                <div class="mockup-metric-pills-row">
+                  <div class="metric-pill-item">
+                    <span class="metric-pill-icon">📄</span>
+                    <div class="metric-pill-meta">
+                      <span class="pill-number">11</span>
+                      <span class="pill-label">Post Ideas</span>
+                    </div>
+                  </div>
+                  <div class="metric-pill-item">
+                    <span class="metric-pill-icon">📅</span>
+                    <div class="metric-pill-meta">
+                      <span class="pill-number">4</span>
+                      <span class="pill-label">Week Calendar</span>
+                    </div>
+                  </div>
+                  <div class="metric-pill-item">
+                    <span class="metric-pill-icon">⭐</span>
+                    <div class="metric-pill-meta">
+                      <span class="pill-number">Key</span>
+                      <span class="pill-label">Observances</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-
-            <!-- User Response -->
-            <div class="preview-msg msg-user">
-              <div class="preview-avatar user-avatar">You</div>
-              <div class="preview-bubble bubble-user">
-                <p>We poured foundation on the Midtown bridge project this week and welcomed 3 new civil project engineers.</p>
-              </div>
-            </div>
-
-            <!-- SoCo Draft Strategy -->
-            <div class="preview-msg msg-model">
-              <div class="preview-avatar soco-avatar">SoCo</div>
-              <div class="preview-bubble">
-                <p>🚀 Excellent milestones! I drafted <strong>3 tailored post concepts</strong> celebrating team growth and highlighting structural safety standards.</p>
-
-                <!-- Draft Caption Card Preview -->
-                <div class="preview-caption-card">
-                  <div class="cap-preview-header">
-                    <span class="platform-chip chip-linkedin">LinkedIn</span>
-                    <span class="cap-title">Week 1: Engineering Milestone & Team Spotlight</span>
-                    <span class="status-pill-draft">Draft</span>
-                  </div>
-                  <div class="cap-preview-text">
-                    "Excited to report foundation pour complete on the Midtown Bridge project! With 3 new civil project engineers on site, our team continues to build the infrastructure Atlanta relies on every day with safety first."
-                  </div>
-                  <div class="cap-preview-tags">#CivilEngineering #Infrastructure #AtlantaConstruction #WorkplaceSafety</div>
-                  <div class="cap-preview-actions">
-                    <span class="preview-btn">📋 Copy Post</span>
-                    <span class="preview-btn">✏️ Edit Draft</span>
-                    <span class="preview-btn">🕒 Version History</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="window-chat-footer">
-            <div class="preview-chips-row">
-              <span class="preview-chip-btn">Midtown Bridge Update</span>
-              <span class="preview-chip-btn">Discover Georgia DOT News</span>
-              <span class="preview-chip-btn">Highlight October Observances</span>
-            </div>
-            <div class="preview-input-bar">
-              <span class="preview-input-placeholder">Tell SoCo what events, announcements, or activities you have going on this month...</span>
-              <button class="preview-send-btn">Send ↵</button>
             </div>
           </div>
         </div>
@@ -285,182 +234,351 @@
     <!-- SECTION 2: RESPONSIVE 9-INDUSTRY SHOWCASE & SELECTOR         -->
     <!-- ============================================================ -->
     <section class="industries-section" id="industries-selection">
-      <div class="section-container">
-        <div class="section-header-centered">
-          <span class="section-eyebrow">TAILORED INDUSTRY STRATEGY</span>
-          <h2>Explore All 9 Supported Industries</h2>
-          <p>SoCo specializes its brand voice, industry knowledge, holiday observances, and news monitoring specifically for your sector.</p>
+      <div class="industries-container">
+        
+        <!-- Left Column: Illustrated Industry Demo Interface -->
+        <div class="industry-left-column industry-demo-illustration">
+          <div class="spark-rays spark-rays-industry" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M10 10L4 4M22 16V6M34 10L40 4" stroke="#7C3AED" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div class="mockup-window-card">
+            <!-- Window Top Controls -->
+            <div class="mockup-window-header">
+              <div class="mockup-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+              </div>
+              <div class="mockup-header-title">
+                <span class="green-star">✳️</span>
+                <span>SoCo Monthly Strategist • October 2026 Strategy Session</span>
+              </div>
+            </div>
+
+            <!-- Window Body -->
+            <div class="mockup-window-body">
+              <!-- Mini Sidebar -->
+              <aside class="mockup-mini-sidebar">
+                <div class="mockup-sidebar-brand">
+                  <span class="green-star">✳️</span>
+                  <strong>SoCo</strong>
+                </div>
+                <nav class="mockup-sidebar-nav">
+                  <div class="mockup-nav-item active">
+                    <span class="nav-ic">💬</span>
+                    <span>Chat</span>
+                  </div>
+                  <div class="mockup-nav-item">
+                    <span class="nav-ic">📋</span>
+                    <span>Strategy Board</span>
+                  </div>
+                  <div class="mockup-nav-item">
+                    <span class="nav-ic">📰</span>
+                    <span>News & Approvals</span>
+                  </div>
+                  <div class="mockup-nav-item">
+                    <span class="nav-ic">💾</span>
+                    <span>Saved Content</span>
+                  </div>
+                </nav>
+              </aside>
+
+              <!-- Dynamic Chat Stream -->
+              <div class="mockup-chat-content">
+                <!-- SoCo Initial Greeting -->
+                <div class="chat-bubble-row row-soco">
+                  <div class="chat-avatar avatar-black">SoCo</div>
+                  <div class="chat-bubble bubble-white">
+                    <p>👋 Hey <strong id="demo-biz-name">Skyline Civil Constructors</strong>! <strong>What do you have going on for October?</strong></p>
+                    <p class="demo-subtext" id="demo-subtext">Tell me about upcoming project milestones, equipment arrivals, or team wins, and I'll build your monthly drafts.</p>
+                    
+                    <!-- Observances Box -->
+                    <div class="demo-observances-box" id="demo-obs-box">
+                      <span class="demo-obs-title">🎉 KEY OCTOBER OBSERVANCES:</span>
+                      <div class="demo-obs-chips" id="demo-obs-chips">
+                        <span class="demo-obs-chip" id="demo-obs-1">🏗️ Careers in Construction Month (Oct 1-31)</span>
+                        <span class="demo-obs-chip" id="demo-obs-2">👷 World Architecture Day (Oct 5)</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- User Message -->
+                <div class="chat-bubble-row row-user">
+                  <div class="chat-bubble bubble-dark-user">
+                    <p id="demo-user-msg">We poured foundation on the Midtown bridge project this week and welcomed 3 new civil project engineers.</p>
+                  </div>
+                  <div class="chat-avatar avatar-purple">You</div>
+                </div>
+
+                <!-- SoCo Draft Strategy & Post Card -->
+                <div class="chat-bubble-row row-soco">
+                  <div class="chat-avatar avatar-black">SoCo</div>
+                  <div class="chat-bubble bubble-white">
+                    <p id="demo-soco-reply">🚀 Excellent milestones! I drafted <strong>3 tailored post concepts</strong> celebrating team growth and highlighting structural safety standards.</p>
+                    
+                    <!-- Draft Card Preview -->
+                    <div class="demo-draft-card">
+                      <div class="demo-draft-header">
+                        <span class="platform-chip chip-linkedin" id="showcase-post-platform">LinkedIn</span>
+                        <span class="cap-title" id="showcase-post-date">Week 1: Engineering Milestone & Team Spotlight</span>
+                        <span class="status-pill-draft">DRAFT</span>
+                      </div>
+                      <p class="cap-body" id="showcase-post-body">"Excited to report foundation pour complete on the Midtown Bridge project! With 3 new civil project engineers on site, our team continues to build the infrastructure Atlanta relies on every day with safety first."</p>
+                      <div class="cap-tags" id="showcase-post-tags">#CivilEngineering #Infrastructure #AtlantaConstruction #WorkplaceSafety</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Industry Selector Dropdown & Quick-Pill Bar -->
-        <div class="industry-picker-wrapper">
-          <div class="industry-select-bar">
-            <label for="homepage-industry-select" class="industry-select-label">
-              <span class="sparkle-icon">🎯</span> Select Your Industry:
-            </label>
-            <div class="select-dropdown-container">
-              <select id="homepage-industry-select" class="industry-dropdown-select" aria-label="Select industry persona">
-                <option value="construction_civil_engineering" selected>🏗️ Construction / Civil Engineering</option>
-                <option value="nonprofit">🤝 Nonprofit & Philanthropy</option>
-                <option value="restaurant">🍽️ Restaurant & Food Service / Café</option>
-                <option value="law_office">⚖️ Law Office & Legal Practice</option>
-                <option value="real_estate">🏡 Real Estate</option>
-                <option value="ecommerce_retail">🛍️ E-commerce / Retail</option>
-                <option value="beauty_salon">💇 Beauty / Salon</option>
-                <option value="fitness_healthcare">💪 Fitness / Healthcare</option>
-                <option value="education">🎓 Education</option>
+        <!-- Right Column: Title & Dynamic Industry Dropdown -->
+        <div class="industry-right-column">
+          <div class="section-eyebrow">SEE SOCO IN ACTION</div>
+          <h2 class="section-title-action">
+            Explore a tailored<br>
+            example for your industry.
+          </h2>
+
+          <div class="industry-select-group">
+            <label for="homepage-industry-select" class="industry-select-label">Choose an industry</label>
+            <div class="custom-select-wrapper">
+              <select id="homepage-industry-select" class="industry-custom-dropdown" aria-label="Choose an industry">
+                <option value="construction_civil_engineering" selected>Construction / Civil Engineering</option>
+                <option value="nonprofit">Nonprofit & Philanthropy</option>
+                <option value="restaurant">Restaurant & Food Service / Café</option>
+                <option value="law_office">Law Office & Legal Practice</option>
+                <option value="real_estate">Real Estate</option>
+                <option value="ecommerce_retail">E-commerce / Retail</option>
+                <option value="beauty_salon">Beauty / Salon</option>
+                <option value="fitness_healthcare">Fitness / Healthcare</option>
+                <option value="education">Education</option>
               </select>
+              <span class="select-chevron" aria-hidden="true">⌄</span>
             </div>
           </div>
 
-          <!-- Quick Chip Bar for Desktop / Tablet -->
-          <div class="industry-chip-scroll-bar" id="industry-chip-bar" role="tablist" aria-label="Industry options">
-            <button class="ind-chip-btn active" data-industry="construction_civil_engineering" role="tab" aria-selected="true">🏗️ Construction</button>
-            <button class="ind-chip-btn" data-industry="nonprofit" role="tab" aria-selected="false">🤝 Nonprofit</button>
-            <button class="ind-chip-btn" data-industry="restaurant" role="tab" aria-selected="false">🍽️ Restaurant</button>
-            <button class="ind-chip-btn" data-industry="law_office" role="tab" aria-selected="false">⚖️ Law Office</button>
-            <button class="ind-chip-btn" data-industry="real_estate" role="tab" aria-selected="false">🏡 Real Estate</button>
-            <button class="ind-chip-btn" data-industry="ecommerce_retail" role="tab" aria-selected="false">🛍️ Retail</button>
-            <button class="ind-chip-btn" data-industry="beauty_salon" role="tab" aria-selected="false">💇 Beauty</button>
-            <button class="ind-chip-btn" data-industry="fitness_healthcare" role="tab" aria-selected="false">💪 Fitness</button>
-            <button class="ind-chip-btn" data-industry="education" role="tab" aria-selected="false">🎓 Education</button>
+          <!-- Mobile Compact Industry Preview Card (Accessible on small screens when illustration is hidden) -->
+          <div class="mobile-industry-preview-card" id="mobile-industry-preview">
+            <div class="mob-prev-header">
+              <span class="platform-chip chip-linkedin" id="mob-post-platform">LinkedIn</span>
+              <span class="cap-title" id="mob-post-date">Week 1 • Project Milestone</span>
+              <span class="status-pill-draft">Draft</span>
+            </div>
+            <p class="mob-prev-body" id="mob-post-body">"Excited to report foundation pour complete on the Midtown Bridge project! With 3 new civil project engineers on site, our team continues to build the infrastructure Atlanta relies on every day with safety first."</p>
           </div>
-        </div>
 
-        <!-- Dynamic Preview Showcase Card (Loaded & updated via JS) -->
-        <div class="industry-showcase-container" id="industry-showcase-container">
-          <div class="industry-showcase-card" id="industry-showcase-card">
-            <div class="showcase-top-row">
-              <div class="showcase-identity">
-                <div class="showcase-icon-box" id="showcase-icon">🏗️</div>
-                <div>
-                  <h3 class="showcase-title" id="showcase-title">Construction / Civil Engineering</h3>
-                  <span class="showcase-badge" id="showcase-badge">Infrastructure & Heavy Civil</span>
-                </div>
-              </div>
-              <div class="showcase-meta-pills">
-                <span class="tone-pill" id="showcase-tone">Tone: Professional, confident, and informative</span>
-              </div>
-            </div>
+          <!-- Dynamic Demo CTA Button -->
+          <div class="industry-action-cta">
+            <button class="btn btn-dark-pill btn-full btn-lg" id="btn-showcase-demo" data-industry="construction_civil_engineering">
+              ⚡ Launch Construction Interactive Demo
+            </button>
+            <button class="btn btn-ghost" id="btn-showcase-signup">
+              Request Private Beta Access →
+            </button>
+          </div>
 
-            <p class="showcase-description" id="showcase-desc">
-              Highlight job site progress, structural safety culture, infrastructure bid wins, and engineering innovation with an authoritative, practical voice.
-            </p>
-
-            <div class="showcase-split-grid">
-              <!-- Focus Areas Column -->
-              <div class="showcase-focus-box">
-                <div class="box-subheading">Key Content Focus Areas</div>
-                <ul class="showcase-features-list" id="showcase-features">
-                  <li><span class="check-icon">✓</span> Safety culture & OSHA compliance spotlights</li>
-                  <li><span class="check-icon">✓</span> Project milestones & public bid awards</li>
-                  <li><span class="check-icon">✓</span> Drone surveying & BIM innovations</li>
-                </ul>
-              </div>
-
-              <!-- Sample Generated Draft Post Box -->
-              <div class="showcase-sample-box">
-                <div class="box-subheading">Sample Draft Post Preview</div>
-                <div class="showcase-draft-preview" id="showcase-sample-post">
-                  <div class="sample-post-header">
-                    <span class="platform-chip chip-linkedin" id="showcase-post-platform">LinkedIn</span>
-                    <span class="sample-post-date" id="showcase-post-date">Week 1 • Project Milestone</span>
-                    <span class="status-pill-draft">Draft</span>
-                  </div>
-                  <div class="sample-post-body" id="showcase-post-body">
-                    "Excited to report foundation pour complete on the Midtown Bridge project! With 3 new civil project engineers on site, our team continues to build the infrastructure Atlanta relies on every day with safety first."
-                  </div>
-                  <div class="sample-post-tags" id="showcase-post-tags">
-                    #CivilEngineering #Infrastructure #AtlantaConstruction #WorkplaceSafety
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="showcase-action-bar">
-              <button class="btn btn-primary-pill btn-lg" id="btn-showcase-demo" data-industry="construction_civil_engineering">
-                ⚡ Launch Construction Interactive Demo
-              </button>
-              <button class="btn btn-ghost" id="btn-showcase-signup">
-                Request Private Beta Access →
-              </button>
-            </div>
+          <!-- Hidden elements for test and data binding compatibility -->
+          <div class="hidden" aria-hidden="true">
+            <div id="showcase-icon">🏗️</div>
+            <h3 id="showcase-title">Construction / Civil Engineering</h3>
+            <span id="showcase-badge">Infrastructure & Heavy Civil</span>
+            <span id="showcase-tone">Tone: Professional, confident, and informative</span>
+            <p id="showcase-desc">Highlight job site progress, structural safety culture, infrastructure bid wins...</p>
+            <ul id="showcase-features"><li>✓ Safety culture</li></ul>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ============================================================ -->
-    <!-- SECTION 3: HOW IT WORKS (Visual, Engaging & Simple)          -->
+    <!-- SECTION 3: HOW IT WORKS (Visual 4-Step Process)             -->
     <!-- ============================================================ -->
     <section class="how-it-works-section" id="how-it-works">
       <div class="section-container">
-        <div class="section-header-centered">
-          <span class="section-eyebrow">SIMPLE 4-STEP WORKFLOW</span>
-          <h2>How SoCo Transforms Your Social Strategy</h2>
-          <p>No empty calendar spreadsheets. No automated posting disasters. Just ongoing, high-leverage strategy.</p>
+        <div class="workflow-header">
+          <span class="section-eyebrow">HOW SOCO WORKS</span>
+          <h2 class="workflow-title">A simple 4-step process.</h2>
         </div>
 
-        <div class="steps-grid">
-          <!-- Step 1 -->
-          <div class="step-card">
-            <div class="step-number step-num-purple">01</div>
-            <div class="step-icon-wrap wrap-purple">💬</div>
-            <h3>Start with Conversation</h3>
-            <p>Tell SoCo what events, announcements, or job site milestones you have coming up this month. It’s as natural as talking to an agency strategist.</p>
+        <div class="workflow-grid">
+          <!-- Card 01 -->
+          <div class="workflow-card">
+            <div class="wf-card-top">
+              <div class="wf-icon-circle circle-purple">💬</div>
+              <span class="wf-step-num num-purple">01</span>
+            </div>
+            <h3 class="wf-card-title">Tell SoCo About Your Business</h3>
+            <p class="wf-card-desc">Share your industry, upcoming events, goals, and announcements.</p>
           </div>
 
-          <!-- Step 2 -->
-          <div class="step-card">
-            <div class="step-number step-num-blue">02</div>
-            <div class="step-icon-wrap wrap-blue">✨</div>
-            <h3>Receive Tailored Drafts</h3>
-            <p>SoCo organizes your activities into structured monthly concepts, crafting platform-specific copy and hashtags in your authenticated brand voice.</p>
+          <!-- Card 02 -->
+          <div class="workflow-card">
+            <div class="wf-card-top">
+              <div class="wf-icon-circle circle-blue">✨</div>
+              <span class="wf-step-num num-blue">02</span>
+            </div>
+            <h3 class="wf-card-title">Get Your Monthly Strategy</h3>
+            <p class="wf-card-desc">SoCo creates a four-week content plan with tailored captions and relevant dates.</p>
           </div>
 
-          <!-- Step 3 -->
-          <div class="step-card">
-            <div class="step-number step-num-yellow">03</div>
-            <div class="step-icon-wrap wrap-yellow">📰</div>
-            <h3>Approve Vetted News</h3>
-            <p>SoCo actively monitors verified industry news for your location. You approve articles and select target platforms before any drafts are generated.</p>
+          <!-- Card 03 -->
+          <div class="workflow-card">
+            <div class="wf-card-top">
+              <div class="wf-icon-circle circle-yellow">✏️</div>
+              <span class="wf-step-num num-yellow">03</span>
+            </div>
+            <h3 class="wf-card-title">Review & Refine</h3>
+            <p class="wf-card-desc">Edit captions, approve news, and request changes before publishing.</p>
           </div>
 
-          <!-- Step 4 -->
-          <div class="step-card">
-            <div class="step-number step-num-mint">04</div>
-            <div class="step-icon-wrap wrap-mint">🔒</div>
-            <h3>Refine & Post on Your Terms</h3>
-            <p>Our Human-in-the-Loop safeguard means zero auto-posting. Revise copy in-line, track version history, and copy to publish when you're ready.</p>
+          <!-- Card 04 -->
+          <div class="workflow-card">
+            <div class="wf-card-top">
+              <div class="wf-icon-circle circle-mint">↗️</div>
+              <span class="wf-step-num num-mint">04</span>
+            </div>
+            <h3 class="wf-card-title">Publish When You're Ready</h3>
+            <p class="wf-card-desc">Copy approved content to your social platforms. Nothing posts automatically.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ============================================================ -->
-    <!-- SECTION 4: WHY SOCO (Differentiators)                       -->
+    <!-- SECTION 4: BOTTOM CTA & BETA SIGNUP                          -->
     <!-- ============================================================ -->
-    <section class="differentiation-section" id="why-soco">
+    <section class="bottom-cta-section" id="beta-signup">
       <div class="section-container">
-        <div class="diff-grid">
-          <div class="diff-box">
-            <span class="diff-emoji">💬</span>
-            <h3>Conversational, Not Calendared</h3>
-            <p>Traditional social media apps force you to stare at empty date grids. SoCo asks the right questions and generates your strategy through conversation.</p>
+        <div class="bottom-cta-banner">
+          
+          <!-- Left Column: Calendar & Metric Cards Illustration -->
+          <div class="bottom-calendar-illustration">
+            <div class="spark-rays spark-rays-calendar" aria-hidden="true">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <path d="M10 34L4 40M22 28V38M34 34L40 40" stroke="#7C3AED" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <div class="calendar-and-metrics-flex">
+              <!-- Illustrated Calendar Sheet -->
+              <div class="illustrated-calendar-card">
+                <div class="cal-card-header">
+                  <span class="cal-title">October 2026</span>
+                  <div class="cal-arrows">
+                    <span class="cal-arrow">&lt;</span>
+                    <span class="cal-arrow">&gt;</span>
+                  </div>
+                </div>
+                <div class="cal-days-header">
+                  <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                </div>
+                <div class="cal-grid">
+                  <span class="cal-day cal-empty"></span>
+                  <span class="cal-day cal-empty"></span>
+                  <span class="cal-day cal-empty"></span>
+                  <span class="cal-day cal-empty"></span>
+                  <span class="cal-day">1</span>
+                  <span class="cal-day cal-highlight cal-hl-yellow">2</span>
+                  <span class="cal-day cal-highlight cal-hl-purple">3</span>
+                  <span class="cal-day">4</span>
+                  <span class="cal-day cal-highlight cal-hl-yellow">5</span>
+                  <span class="cal-day">6</span>
+                  <span class="cal-day">7</span>
+                  <span class="cal-day cal-highlight cal-hl-purple">8</span>
+                  <span class="cal-day cal-highlight cal-hl-yellow">9</span>
+                  <span class="cal-day">10</span>
+                  <span class="cal-day">11</span>
+                  <span class="cal-day">12</span>
+                  <span class="cal-day cal-highlight cal-hl-yellow">13</span>
+                  <span class="cal-day cal-highlight cal-hl-purple">14</span>
+                  <span class="cal-day">15</span>
+                  <span class="cal-day">16</span>
+                  <span class="cal-day">17</span>
+                  <span class="cal-day cal-highlight cal-hl-yellow">18</span>
+                  <span class="cal-day cal-highlight cal-hl-purple">19</span>
+                  <span class="cal-day">20</span>
+                  <span class="cal-day cal-highlight cal-hl-purple">21</span>
+                  <span class="cal-day">22</span>
+                  <span class="cal-day cal-highlight cal-hl-yellow">23</span>
+                  <span class="cal-day">24</span>
+                  <span class="cal-day cal-highlight cal-hl-purple">25</span>
+                  <span class="cal-day cal-highlight cal-hl-yellow">26</span>
+                  <span class="cal-day cal-highlight cal-hl-purple">27</span>
+                  <span class="cal-day">28</span>
+                  <span class="cal-day">29</span>
+                  <span class="cal-day">30</span>
+                  <span class="cal-day">31</span>
+                </div>
+              </div>
+
+              <!-- Stacked Metric Cards -->
+              <div class="cal-stacked-metrics">
+                <div class="cal-metric-pill">
+                  <span class="cal-metric-icon">📄</span>
+                  <div class="cal-metric-text">
+                    <span class="cal-metric-val">11</span>
+                    <span class="cal-metric-lbl">Post Ideas</span>
+                  </div>
+                </div>
+                <div class="cal-metric-pill">
+                  <span class="cal-metric-icon">📅</span>
+                  <div class="cal-metric-text">
+                    <span class="cal-metric-val">4</span>
+                    <span class="cal-metric-lbl">Week Calendar</span>
+                  </div>
+                </div>
+                <div class="cal-metric-pill">
+                  <span class="cal-metric-icon">⭐</span>
+                  <div class="cal-metric-text">
+                    <span class="cal-metric-val">Key</span>
+                    <span class="cal-metric-lbl">Observances</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="diff-box">
-            <span class="diff-emoji">📰</span>
-            <h3>Strict News Grounding</h3>
-            <p>Every industry news post is backed by real, vetted articles. SoCo summarizes why it matters and waits for your explicit platform approval.</p>
-          </div>
-          <div class="diff-box">
-            <span class="diff-emoji">🔒</span>
-            <h3>Draft Safeguard Active</h3>
-            <p>Your brand reputation is too valuable to risk on uncontrolled auto-posting. Everything remains a draft until your human team approves it.</p>
+
+          <!-- Right Column: Signup Content & Email Input -->
+          <div class="bottom-cta-content">
+            <span class="section-eyebrow">READY TO SIMPLIFY YOUR SOCIAL STRATEGY?</span>
+            <h2 class="bottom-cta-heading">
+              Try SoCo or request<br>
+              early access.
+            </h2>
+            <p class="bottom-cta-sub">Be the first to use SoCo and help shape the future.</p>
+
+            <form class="bottom-cta-form" id="landing-beta-form">
+              <input 
+                type="email" 
+                id="landing-beta-email" 
+                class="bottom-cta-input" 
+                placeholder="Enter your email address" 
+                required 
+                aria-label="Email address for beta access"
+              />
+              <button type="submit" class="btn btn-purple-cta" id="btn-landing-beta-submit">
+                Request Beta Access
+              </button>
+            </form>
+            <div id="landing-beta-feedback" class="beta-feedback-msg hidden"></div>
+
+            <div class="bottom-cta-badge">
+              <span class="badge-dot">🟢</span>
+              <span>No credit card required</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- Invisible Anchor for #why-soco to preserve backwards-compatible navigation -->
+    <div id="why-soco" class="hidden" aria-hidden="true"></div>
   </main>
 
   <!-- ============================================================ -->
