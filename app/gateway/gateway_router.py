@@ -100,6 +100,13 @@ class CaptionStatusRequest(BaseModel):
     status: CaptionStatus
 
 
+class BulkCaptionStatusRequest(BaseModel):
+    status: CaptionStatus
+    caption_ids: list[str] | None = None
+    month: str | None = None
+    year: int | None = None
+
+
 class PlatformSelectionRequest(BaseModel):
     platforms: list[str] = Field(..., min_length=1)
 
@@ -239,6 +246,36 @@ async def demo_login(req: DemoLoginRequest = DemoLoginRequest()):
             "location": "Boston, MA",
             "desc": "Corporate advisory, employment compliance, IP protection, and commercial litigation.",
             "platforms": ["LinkedIn", "Facebook"],
+        },
+        IndustryType.REAL_ESTATE: {
+            "name": "Haven & Key Realty Group",
+            "location": "Denver, CO",
+            "desc": "Boutique residential real estate, luxury buyer representation, neighborhood market valuations, and historic home staging.",
+            "platforms": ["Instagram", "Facebook", "LinkedIn"],
+        },
+        IndustryType.ECOMMERCE_RETAIL: {
+            "name": "Lumina Lifestyle & Goods",
+            "location": "Portland, OR",
+            "desc": "Direct-to-consumer sustainable apparel, artisan home accessories, and ethically-crafted daily essentials.",
+            "platforms": ["Instagram", "Facebook", "Pinterest"],
+        },
+        IndustryType.BEAUTY_SALON: {
+            "name": "Aura Botanical Salon & Spa",
+            "location": "Scottsdale, AZ",
+            "desc": "Clean beauty transformations, botanical scalp therapies, custom dimensional balayage, and restorative spa rituals.",
+            "platforms": ["Instagram", "Facebook", "TikTok"],
+        },
+        IndustryType.FITNESS_HEALTHCARE: {
+            "name": "Kinetic Longevity & Movement",
+            "location": "San Diego, CA",
+            "desc": "Strength conditioning, functional movement coaching, longevity medicine, and preventative community wellness.",
+            "platforms": ["Instagram", "YouTube", "Facebook"],
+        },
+        IndustryType.EDUCATION: {
+            "name": "Beacon STEM Academy",
+            "location": "Seattle, WA",
+            "desc": "Experiential project-based learning, robotics and coding workshops, and lifelong curiosity-driven education.",
+            "platforms": ["Facebook", "LinkedIn", "Instagram"],
         },
     }
     cfg = demo_defaults.get(req.industry, demo_defaults[IndustryType.CONSTRUCTION_CIVIL_ENGINEERING])
@@ -661,6 +698,23 @@ async def update_caption_status(
         return updated.model_dump()
     except KeyError as ke:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(ke))
+
+
+@router.post("/captions/bulk-status")
+async def bulk_update_caption_status(
+    req: BulkCaptionStatusRequest,
+    user: AuthUser = Depends(get_current_user),
+):
+    """Bulk update review status for all or specified captions (e.g., bulk approve month)."""
+    repo = get_persistence_repository()
+    updated = repo.bulk_update_caption_status(
+        business_id=user.business_id,
+        status=req.status,
+        caption_ids=req.caption_ids,
+        month=req.month,
+        year=req.year,
+    )
+    return {"updated_count": len(updated), "captions": [c.model_dump() for c in updated]}
 
 
 # 5. News Approval Workflow with Platform Selection

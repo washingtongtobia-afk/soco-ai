@@ -34,6 +34,35 @@ def _text_event(text: str) -> Event:
     return Event(content=types.Content(role="model", parts=[types.Part.from_text(text=text)]))
 
 
+def extract_business_activities(user_text: str) -> list[str]:
+    """Extract distinct business activities (events, launches, promos, etc.) from natural conversation text."""
+    if not user_text:
+        return []
+
+    raw_lines = [line.strip() for line in user_text.strip().split("\n") if line.strip()]
+    parsed_activities: list[str] = []
+    for line in raw_lines:
+        sub_items = re.split(r"(?:^|\s+)(?:\d+[\.\)\-]|[\-\*•])\s+", line)
+        for sub in sub_items:
+            sub = sub.strip()
+            if not sub:
+                continue
+            for chunk in sub.split(";"):
+                chunk = chunk.strip().rstrip(".,")
+                if len(chunk) >= 5:
+                    parsed_activities.append(chunk)
+
+    # If comma-separated or sentence-separated activities
+    if len(parsed_activities) <= 1:
+        if ";" in user_text or "\n" in user_text:
+            parsed_activities = [a.strip() for a in user_text.replace("\n", ";").split(";") if a.strip()]
+        elif "," in user_text and ("and" in user_text.lower() or any(k in user_text.lower() for k in ["launch", "promo", "special", "event", "night", "week", "gala"])):
+            parts = re.split(r",|\band\b", user_text)
+            parsed_activities = [p.strip() for p in parts if len(p.strip()) >= 5]
+
+    return [a for a in parsed_activities if len(a) >= 5]
+
+
 async def soco_entrypoint_node(node_input: Any, ctx: Any = None) -> AsyncGenerator[Event, None]:
     """Primary entrypoint and intelligent router node for SoCo workflow graph.
 
@@ -339,12 +368,35 @@ async def soco_entrypoint_node(node_input: Any, ctx: Any = None) -> AsyncGenerat
         "make it punchier", "revise it", "revise the caption", "update the caption",
         "change the date", "change date to", "add hashtag", "less text", "cut down",
         "more energetic", "rephrase", "tone down", "rewrite it", "can you shorten",
-        "can you make it", "make it more",
+        "can you make it", "make it more", "revise week", "update week", "change week",
+        "revise post", "update post", "change post",
     ]
     is_revision = any(t in lower_input for t in revision_triggers) and len(existing_captions) > 0
 
     if is_revision:
-        target_caption = existing_captions[-1]
+        target_caption = None
+        week_match = re.search(r"\bweek\s*([1-5])\b", lower_input)
+        post_match = re.search(r"\b(?:post|caption)\s*([1-9]\d?)\b", lower_input)
+
+        if week_match:
+            target_week = int(week_match.group(1))
+            for c in existing_captions:
+                if getattr(c, "week_number", None) == target_week:
+                    target_caption = c
+                    break
+        elif post_match:
+            idx = int(post_match.group(1)) - 1
+            if 0 <= idx < len(existing_captions):
+                target_caption = existing_captions[idx]
+        else:
+            for c in existing_captions:
+                if c.concept_title and c.concept_title.lower() in lower_input:
+                    target_caption = c
+                    break
+
+        if not target_caption:
+            target_caption = existing_captions[-1]
+
         revised = caption_gen.revise_caption(
             profile=profile,
             caption=target_caption,
@@ -369,19 +421,46 @@ async def soco_entrypoint_node(node_input: Any, ctx: Any = None) -> AsyncGenerat
         })
         return
 
-    # 6. EXPLICIT MONTHLY STRATEGY CHECK
+    # 6. BUSINESS ACTIVITY EXTRACTION & CONVERSATIONAL MONTHLY STRATEGY
+    # Distinguish explicit single-caption commands from monthly business activity descriptions
+    single_caption_patterns = [
+        r"\b(?:create|draft|write|make|generate)\s+(?:an?\s+)?(?:instagram|linkedin|facebook|x|twitter|single|one)\s+(?:caption|post|tweet)\b",
+        r"\b(?:an?\s+)?(?:instagram|linkedin|facebook|x|twitter)\s+(?:caption|post|tweet)\s+(?:about|for|on)\b",
+        r"\b(?:create|draft|write|make)\s+(?:an?\s+)?(?:caption|post)\s+(?:about|for|on)\b",
+    ]
+    is_explicit_single = any(re.search(p, lower_input) for p in single_caption_patterns)
+
+    # Extract distinct business activities
+    parsed_activities: list[str] = extract_business_activities(user_text)
+
     monthly_plan_triggers = [
         "monthly plan", "full month", "full monthly", "monthly strategy",
         "month plan", "all 4 weeks", "entire month", "content calendar",
         "plan the month", "monthly content plan", "generate a full month",
-        "strategy for the month",
+        "strategy for the month", "content for the month", "for the month",
+        "this month", "what we have going on", "here is what we have",
+        "upcoming activities", "our events", "our promotions",
     ]
-    activities = [a.strip() for a in user_text.replace("\n", ";").split(";") if a.strip()]
-    is_monthly_plan = any(t in lower_input for t in monthly_plan_triggers) or (
-        len(activities) >= 3 and not any(k in lower_input for k in ["caption", "post", "instagram", "linkedin", "facebook", "twitter"])
+    has_monthly_trigger = any(t in lower_input for t in monthly_plan_triggers)
+
+    activity_keywords = [
+        "launch", "promo", "promotion", "event", "workshop", "open house",
+        "announcement", "seminar", "campaign", "gala", "fundraiser", "mixer",
+        "celebration", "conference", "sale", "discount", "specials", "tasting",
+        "webinar", "meeting", "fair", "expo", "festival", "booking", "challenge",
+    ]
+    has_activity_keyword = any(k in lower_input for k in activity_keywords)
+
+    is_monthly_plan = (
+        not is_explicit_single and (
+            has_monthly_trigger
+            or len(parsed_activities) >= 2
+            or (len(parsed_activities) >= 1 and has_activity_keyword)
+        )
     )
 
     if is_monthly_plan:
+        activities = parsed_activities if parsed_activities else ([user_text] if len(user_text) > 10 else [])
         approved_articles = multi_tenant_approval.get_approved_articles(biz_id)
         if not approved_articles:
             approved_articles = legacy_approval_mgr.get_approved_articles()
@@ -405,9 +484,10 @@ async def soco_entrypoint_node(node_input: Any, ctx: Any = None) -> AsyncGenerat
         msg_lines = [
             f"📅 **Draft Social Media Strategy for {profile.business_name} ({month_name} {year})**\n",
             f"*{plan.summary}*\n",
-            f"I drafted {plan.total_captions} personalized post concepts across the month. "
+            f"I organized your month into 4 weekly content pillars featuring your business activities, "
+            f"key industry observances, and approved timely news. "
             f"All captions remain drafts requiring human review before publishing. "
-            f"You can edit individual posts, view version histories, or ask me to revise specific ones!\n",
+            f"You can review, approve, edit in-card, or ask me for conversational revisions!\n",
         ]
         for week_num, caps in sorted(plan.captions_by_week.items()):
             msg_lines.append(f"\n### 📆 Week {week_num}")

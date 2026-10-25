@@ -194,6 +194,28 @@ class LocalDocumentRepository(BasePersistenceRepository):
             cap.status = status
             return cap.model_copy(deep=True)
 
+    def bulk_update_caption_status(
+        self,
+        business_id: str,
+        status: CaptionStatus,
+        caption_ids: list[str] | None = None,
+        month: str | None = None,
+        year: int | None = None,
+    ) -> list[CaptionDraft]:
+        with self._lock:
+            caps = self._captions.get(business_id, {})
+            updated = []
+            for cid, cap in caps.items():
+                if caption_ids is not None and cid not in caption_ids:
+                    continue
+                if month is not None and cap.month.lower() != month.lower():
+                    continue
+                if year is not None and cap.year != year:
+                    continue
+                cap.status = status
+                updated.append(cap.model_copy(deep=True))
+            return updated
+
     # 4. News Articles
     def save_discovered_news(self, business_id: str, articles: list[NewsArticle]) -> None:
         with self._lock:
@@ -450,6 +472,16 @@ class FirestoreRepository(BasePersistenceRepository):
         self, business_id: str, caption_id: str, status: CaptionStatus
     ) -> CaptionDraft:
         return self._fallback.update_caption_status(business_id, caption_id, status)
+
+    def bulk_update_caption_status(
+        self,
+        business_id: str,
+        status: CaptionStatus,
+        caption_ids: list[str] | None = None,
+        month: str | None = None,
+        year: int | None = None,
+    ) -> list[CaptionDraft]:
+        return self._fallback.bulk_update_caption_status(business_id, status, caption_ids, month, year)
 
     def save_discovered_news(self, business_id: str, articles: list[NewsArticle]) -> None:
         self._fallback.save_discovered_news(business_id, articles)

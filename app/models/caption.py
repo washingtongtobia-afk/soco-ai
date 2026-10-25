@@ -13,6 +13,7 @@ class CaptionStatus(str, Enum):
     DRAFT = "draft"
     REVIEWED = "reviewed"
     APPROVED = "approved"
+    NEEDS_REVISION = "needs_revision"
     REJECTED = "rejected"
 
 
