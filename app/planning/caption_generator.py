@@ -129,11 +129,12 @@ class CaptionGenerator:
         month_name: str,
         user_activities: Sequence[str] = (),
         approved_articles: Sequence[NewsArticle] = (),
+        include_observances: bool = True,
     ) -> MonthlyPlan:
         """Create complete monthly plan with captions bucketed by week."""
         profile.validate_for_generation()
         industry_profile = get_industry_profile(profile.industry)
-        observances = get_month_observances(year, month, profile.industry)
+        observances = get_month_observances(year, month, profile.industry) if include_observances else []
         platforms = profile.preferred_platforms or ["LinkedIn", "Instagram", "Facebook"]
 
         captions: list[CaptionDraft] = []
@@ -146,12 +147,36 @@ class CaptionGenerator:
             return p
 
         # 1. Captions from User-Provided Events & Activities
-        for i, activity in enumerate(user_activities):
-            week_num = (i % 4) + 1
+        # When generating a business-focused monthly strategy (without auto-observances),
+        # ensure a complete four-week content strategy (Weeks 1-4) built strictly from
+        # the user's business activities without auto-injecting unrequested holidays.
+        activity_items: list[tuple[str, str, int]] = []
+        if not include_observances and user_activities:
+            for i, activity in enumerate(user_activities[:4]):
+                week_num = (i % 4) + 1
+                activity_items.append((activity, next_platform(), week_num))
+
+            # Ensure all 4 weeks (Weeks 1-4) have at least one business-focused draft
+            populated_weeks = {w for _, _, w in activity_items}
+            arc_templates = {
+                2: "{base} — Behind-the-scenes & preparation",
+                3: "{base} — Customer & community spotlight",
+                4: "{base} — Month recap & next steps",
+            }
+            anchor = user_activities[0]
+            for w_num in range(1, 5):
+                if w_num not in populated_weeks:
+                    title = arc_templates.get(w_num, "{base} — Monthly update").format(base=anchor)
+                    activity_items.append((title, next_platform(), w_num))
+        else:
+            for i, activity in enumerate(user_activities):
+                week_num = (i % 4) + 1
+                activity_items.append((activity, next_platform(), week_num))
+
+        for i, (activity, plt, week_num) in enumerate(activity_items):
             suggested_dates = get_suggested_dates_for_week(year, month, week_num)
             date_str = suggested_dates[i % len(suggested_dates)]
-            plt = next_platform()
-            cap_id = _generate_caption_id(activity, date_str)
+            cap_id = _generate_caption_id(f"{activity}_{plt}", date_str)
             text, is_ai, warnings = generate_caption(
                 profile=profile,
                 concept_title=activity,
@@ -176,8 +201,8 @@ class CaptionGenerator:
                 concept_title=activity,
                 source_type=CaptionSourceType.USER_EVENT,
                 status=CaptionStatus.DRAFT,
-                tone=industry_profile.tone,
-                voice=industry_profile.voice,
+                tone=profile.tone or industry_profile.tone,
+                voice=profile.voice or industry_profile.voice,
                 notes_for_user=note,
                 is_ai_generated=is_ai,
                 grounding_warnings=warnings,
@@ -403,6 +428,65 @@ class CaptionGenerator:
         )
 
         return caption
+
+    def generate_observance_captions(
+        self,
+        profile: BusinessProfile,
+        year: int,
+        month: int,
+        month_name: str,
+        observances: Sequence[ObservanceItem],
+        platforms: Sequence[str],
+        in_strategy_board: bool = False,
+    ) -> list[CaptionDraft]:
+        """Generate draft captions strictly for explicitly selected observances and platforms."""
+        profile.validate_for_generation()
+        industry_profile = get_industry_profile(profile.industry)
+        target_platforms = list(platforms) or profile.preferred_platforms or ["LinkedIn"]
+        created: list[CaptionDraft] = []
+
+        for obs in observances:
+            week_num = min(4, max(1, assign_day_to_week(obs.day)))
+            src_type = (
+                CaptionSourceType.FEDERAL_HOLIDAY
+                if obs.category == "federal_holiday"
+                else CaptionSourceType.INDUSTRY_OBSERVANCE
+                if obs.category == "industry_observance"
+                else CaptionSourceType.SOCIAL_HOLIDAY
+            )
+            for plt in target_platforms:
+                cap_id = _generate_caption_id(f"{obs.name}_{plt}", obs.date_str)
+                text, is_ai, warnings = generate_caption(
+                    profile=profile,
+                    concept_title=obs.name,
+                    source_type=src_type,
+                    platform=plt,
+                    extra_details=f"{obs.description} (Date: {obs.date_str})",
+                )
+                created.append(
+                    CaptionDraft(
+                        id=cap_id,
+                        business_id=profile.business_id,
+                        month=month_name,
+                        year=year,
+                        week_number=week_num,
+                        suggested_date=obs.date_str,
+                        platform=plt,
+                        caption_text=text,
+                        hashtags=_format_hashtags(industry_profile.recommended_hashtags, obs.name),
+                        concept_title=obs.name,
+                        source_type=src_type,
+                        status=CaptionStatus.DRAFT,
+                        tone=profile.tone,
+                        voice=profile.voice,
+                        notes_for_user=f"Draft created for selected observance '{obs.name}' ({obs.date_str}).",
+                        is_ai_generated=is_ai,
+                        grounding_warnings=warnings,
+                        in_strategy_board=in_strategy_board,
+                        saved_to_library=False,
+                    )
+                )
+        return created
 
 
 # Singleton generator

@@ -138,14 +138,17 @@ async def soco_entrypoint_node(node_input: Any, ctx: Any = None) -> AsyncGenerat
             return
         biz_id = "default"
 
-    # Resolve date parameters
+    # Resolve date & strategy parameters
     req_year = None
     req_month = None
     req_month_name = None
+    include_observances = True
     if isinstance(node_input, dict):
         req_year = node_input.get("year")
         req_month = node_input.get("month")
         req_month_name = node_input.get("month_name")
+        if "include_observances" in node_input:
+            include_observances = bool(node_input["include_observances"])
 
     curr_year, curr_month, curr_month_name = get_current_month_info()
     year = req_year if req_year is not None else curr_year
@@ -472,6 +475,7 @@ async def soco_entrypoint_node(node_input: Any, ctx: Any = None) -> AsyncGenerat
             month_name=month_name,
             user_activities=activities,
             approved_articles=approved_articles,
+            include_observances=include_observances,
         )
         all_caps = [c for week in plan.captions_by_week.values() for c in week]
         for c in all_caps:
@@ -481,30 +485,23 @@ async def soco_entrypoint_node(node_input: Any, ctx: Any = None) -> AsyncGenerat
         for c in all_caps:
             repo.save_caption(biz_id, c)
 
+        strategy_scope = (
+            "your business activities and approved timely news"
+            if not include_observances
+            else "your business activities, key industry observances, and approved timely news"
+        )
         msg_lines = [
-            f"📅 **Draft Social Media Strategy for {profile.business_name} ({month_name} {year})**\n",
-            f"*{plan.summary}*\n",
-            f"I organized your month into 4 weekly content pillars featuring your business activities, "
-            f"key industry observances, and approved timely news. "
-            f"All captions remain drafts requiring human review before publishing. "
-            f"You can review, approve, edit in-card, or ask me for conversational revisions!\n",
+            f"Draft social media strategy for {profile.business_name} ({month_name} {year}):\n",
+            f"I organized your month across four weeks focused on {strategy_scope}. "
+            f"All captions remain drafts requiring your review before publishing. "
+            f"Review, edit, approve, copy, or save them here or in your Strategy Board.",
         ]
-        for week_num, caps in sorted(plan.captions_by_week.items()):
-            msg_lines.append(f"\n### 📆 Week {week_num}")
-            for cap in caps:
-                msg_lines.append(
-                    f"\n**[{cap.suggested_date}] {cap.platform} — {cap.concept_title}** *(Status: {cap.status.value.upper()})*\n"
-                    f"> \"{cap.caption_text}\"\n"
-                    f"*Hashtags*: {' '.join(cap.hashtags)}\n"
-                    f"*Notes*: {cap.notes_for_user or ''}"
-                )
-        msg_lines.append("\n\n🔒 *All captions are saved as drafts. You can review, approve, or edit any caption.*")
 
         yield _text_event("\n".join(msg_lines))
         yield Event(output={
             "action": "plan_generated",
             "card_type": "captions",
-            "card_data": {"plan": plan.model_dump()},
+            "card_data": {"plan": plan.model_dump(), "captions": [c.model_dump() for c in all_caps]},
             "total_captions": plan.total_captions,
         })
         return

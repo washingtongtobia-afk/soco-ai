@@ -81,6 +81,11 @@ class CaptionDraft(BaseModel):
     grounding_warnings: list[str] = Field(default_factory=list)
     current_version: int = 1
     version_history: list[CaptionVersion] = Field(default_factory=list)
+    in_strategy_board: bool = True
+    saved_to_library: bool = False
+    origin_caption_id: str | None = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
     @property
     def text(self) -> str:
@@ -118,6 +123,7 @@ class CaptionDraft(BaseModel):
         if new_hashtags is not None:
             self.hashtags = new_hashtags
         self.status = CaptionStatus.DRAFT
+        self.updated_at = now_str
         return snapshot
 
     def restore_version(self, target_version: int) -> bool:

@@ -83,15 +83,15 @@ def test_returning_business_flow_and_auto_greeting(client):
     headers = {"Authorization": f"Bearer {token}"}
 
     # Returning business requests current conversation
-    # Must auto-greet with current month's opening without repeating onboarding!
+    # Must auto-greet with current month's opening only (no preloaded observances or re-onboarding!)
     conv_resp = client.get("/api/conversations/current", headers=headers)
     assert conv_resp.status_code == 200
     conv_data = conv_resp.json()
-    assert len(conv_data["messages"]) > 0
+    assert len(conv_data["messages"]) == 1
     welcome = conv_data["messages"][0]
-    assert "What do you have going on for" in welcome["content"]
-    assert "Apex Civil Constructors" in welcome["content"]
-    assert welcome["card_type"] == "observances"
+    assert welcome["content"].startswith("What do you have going on for ")
+    assert welcome["card_type"] is None
+    assert welcome["card_data"] is None
 
 
 def test_caption_revision_and_restoration_endpoints(client):

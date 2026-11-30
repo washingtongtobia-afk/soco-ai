@@ -138,13 +138,23 @@ def build_caption_prompt(
         CaptionLength.LONG: "LONG (700-2200 characters, in-depth context and analysis)",
     }.get(length_hint, "MEDIUM (150-700 characters)")
 
+    brand_voices_text = ", ".join(profile.brand_voices) if getattr(profile, "brand_voices", None) else profile.voice
+    goals_text = ", ".join(profile.social_goals) if getattr(profile, "social_goals", None) else "Build authentic brand engagement"
+    audience_text = getattr(profile, "target_audience", "") or "Local customers, partners, and community members"
+    custom_instr = getattr(profile, "custom_instructions", "") or ""
+    website_text = getattr(profile, "website", "") or ""
+
+    custom_section = f"\nCUSTOM BRAND WRITING INSTRUCTIONS (FOLLOW STRICTLY):\n- {custom_instr}\n" if custom_instr.strip() else ""
+
     system_prompt = f"""You are SoCo, an elite social media copywriter for the {ind_profile.display_name} industry.
 
 BRAND IDENTITY & VOICE REQUIREMENTS:
 - Industry: {ind_profile.display_name}
 - Tone: {profile.tone}
-- Voice: {profile.voice}
-
+- Voice: {brand_voices_text}
+- Target Audience: {audience_text}
+- Social Media Goals: {goals_text}
+{custom_section}
 INDUSTRY WRITING GUIDELINES:
 {guidelines_text}
 
@@ -170,10 +180,13 @@ CRITICAL RULES & GUARDRAILS:
             "*(Informational legal overview; not formal legal representation.)*\n"
         )
 
+    website_line = f"- Website: {website_text}\n" if website_text.strip() else ""
     user_prompt = f"""Generate a high-converting {platform} caption for this business:
 - Business Name: {profile.business_name}
 - Location: {profile.business_location}
-- Description: {profile.business_description}
+{website_line}- Description: {profile.business_description}
+- Target Audience: {audience_text}
+- Social Media Goals: {goals_text}
 - Post Topic / Concept: {concept_title}
 - Source Type: {source_type.value}
 - Additional Context / Source Details: {extra_details or 'None provided'}
@@ -566,12 +579,17 @@ def revise_caption_copy(
     if is_ai_available():
         try:
             ind_profile = get_industry_profile(profile.industry)
+            brand_voices_text = ", ".join(profile.brand_voices) if getattr(profile, "brand_voices", None) else profile.voice
+            custom_instr = getattr(profile, "custom_instructions", "") or ""
+            audience_text = getattr(profile, "target_audience", "") or ""
             sys_prompt = f"""You are SoCo, an elite social media copywriter for the {ind_profile.display_name} industry.
 You are revising an existing social media caption based on the user's feedback.
 Brand Name: {profile.business_name}
 Location: {profile.business_location}
-Tone: {ind_profile.tone}
-Voice: {ind_profile.voice}
+Tone: {profile.tone or ind_profile.tone}
+Voice: {brand_voices_text or ind_profile.voice}
+Target Audience: {audience_text or 'Core customers and local community'}
+Additional Writing Instructions: {custom_instr or 'None'}
 Platform: {platform}
 
 Strict Guidelines:

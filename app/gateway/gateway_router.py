@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import calendar
 import logging
 import os
+import re
+from typing import Any
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
 
@@ -23,12 +26,14 @@ from app.planning.caption_generator import _format_hashtags, get_caption_generat
 from app.planning.multi_tenant_approval import get_multi_tenant_approval_manager
 from app.billing.spending_guard import get_spending_guard
 from app.gateway.agent_runtime_client import stream_deployed_reasoning_engine
+from app.gateway.v42_endpoints import is_user_beta_authorized, v42_router
 from app.storage.firestore_store import get_persistence_repository
 from app.workflow_nodes import soco_entrypoint_node
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api", tags=["gateway"])
+router.include_router(v42_router)
 
 
 # Dependency: Verify token and resolve authenticated business identity
@@ -43,12 +48,17 @@ async def get_current_user(authorization: str = Header(None)) -> AuthUser:
     auth_svc = get_auth_service()
     try:
         user = auth_svc.verify_token(token)
-        return user
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"Authentication failed: {str(exc)}",
         )
+    if getattr(auth_svc, "is_live_firebase", False) and not is_user_beta_authorized(user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account is on the SoCo private beta waitlist and pending approval.",
+        )
+    return user
 
 
 # Request & Response Schemas
@@ -109,6 +119,9 @@ class BulkCaptionStatusRequest(BaseModel):
 
 class PlatformSelectionRequest(BaseModel):
     platforms: list[str] = Field(..., min_length=1)
+    add_to_board: bool = True
+    year: int | None = None
+    month: int | None = None
 
 
 class NotificationPreferencesRequest(BaseModel):
@@ -389,37 +402,36 @@ async def update_profile(updates: dict, user: AuthUser = Depends(get_current_use
 
 # 3. Monthly Conversations & Strategic Chat
 @router.get("/conversations/current")
-async def get_current_conversation(user: AuthUser = Depends(get_current_user)):
-    """Retrieve ongoing monthly conversation or auto-greet for a new month without re-onboarding."""
+async def get_current_conversation(
+    resume_last: bool = False,
+    user: AuthUser = Depends(get_current_user),
+):
+    """Retrieve ongoing monthly conversation or start a fresh month with only the month question."""
     repo = get_persistence_repository()
     prof = repo.get_profile(user.business_id)
     if not prof:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Business profile not found.")
 
     year, month, month_name = get_current_month_info()
+    if resume_last and hasattr(repo, "get_last_active_month"):
+        last_active = repo.get_last_active_month(user.business_id)
+        if last_active:
+            year, month = last_active
+            month_name = calendar.month_name[month]
+
     conv, created_new = repo.get_or_create_monthly_conversation(user.business_id, year, month, month_name)
 
     if created_new:
-        # Auto-greet with conversational opening for the new month without re-onboarding!
-        opening = format_conversational_opening(month_name)
-        greeting = (
-            f"👋 Hello again, **{prof.business_name}**!\n\n"
-            f"**{opening}**\n\n"
-            f"Tell me about upcoming promotions, announcements, milestones, or community events, "
-            f"or ask me to discover timely industry news."
-        )
-        # Observances card
-        observances = get_month_observances(year, month, prof.industry)
-        obs_payload = [o.model_dump() for o in observances]
-
+        # V4.2 requirement: new monthly conversation starts with ONLY the month-specific question.
+        # Do not preload holidays, news, or predetermined content recommendations.
         welcome_msg = ChatMessage(
             id=f"msg_welcome_{year}_{month:02d}",
             conversation_id=conv.id,
             business_id=user.business_id,
             role="model",
-            content=greeting,
-            card_type="observances",
-            card_data={"observances": obs_payload, "month_name": month_name, "year": year},
+            content=format_conversational_opening(month_name),
+            card_type=None,
+            card_data=None,
         )
         repo.append_message(user.business_id, year, month, welcome_msg)
         conv.messages.append(welcome_msg)
@@ -432,17 +444,28 @@ async def list_conversation_history(user: AuthUser = Depends(get_current_user)):
     """List historical monthly conversations for session switcher."""
     repo = get_persistence_repository()
     convs = repo.list_monthly_conversations(user.business_id)
-    return [
-        {
-            "id": c.id,
-            "year": c.year,
-            "month": c.month,
-            "month_name": c.month_name,
-            "message_count": len(c.messages),
-            "updated_at": c.updated_at,
-        }
-        for c in convs
-    ]
+    all_caps = repo.list_captions(user.business_id)
+    result = []
+    for c in convs:
+        month_caps = [
+            cap
+            for cap in all_caps
+            if cap.year == c.year
+            and cap.month.lower() == c.month_name.lower()
+            and getattr(cap, "in_strategy_board", True)
+        ]
+        result.append(
+            {
+                "id": c.id,
+                "year": c.year,
+                "month": c.month,
+                "month_name": c.month_name,
+                "message_count": len(c.messages),
+                "caption_count": len(month_caps),
+                "updated_at": c.updated_at,
+            }
+        )
+    return result
 
 
 @router.get("/conversations/{year}/{month}")
@@ -451,7 +474,7 @@ async def get_monthly_conversation_by_date(
     month: int,
     user: AuthUser = Depends(get_current_user),
 ):
-    """Retrieve specific monthly conversation in read-only review mode."""
+    """Retrieve specific monthly conversation in read-only or active session mode."""
     repo = get_persistence_repository()
     conv = repo.get_monthly_conversation(user.business_id, year, month)
     if not conv:
@@ -469,7 +492,6 @@ async def send_chat_message(
 ):
     """Send user message to strategist and return response."""
     repo = get_persistence_repository()
-    approval_mgr = get_multi_tenant_approval_manager()
     prof = repo.get_profile(user.business_id)
     if not prof:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Profile not found.")
@@ -478,7 +500,12 @@ async def send_chat_message(
     if req.year:
         year = req.year
     if req.month:
+        if not (1 <= req.month <= 12):
+            raise HTTPException(status_code=422, detail="Month must be between 1 and 12.")
         month = req.month
+        month_name = calendar.month_name[month]
+
+    conv, _ = repo.get_or_create_monthly_conversation(user.business_id, year, month, month_name)
 
     # 1. Record sanitized user message
     clean_text = sanitize_external_content(req.message)
@@ -490,6 +517,56 @@ async def send_chat_message(
         content=clean_text,
     )
     repo.append_message(user.business_id, year, month, user_msg)
+
+    # 1b. Handle natural-language response to pending post-draft holiday offer
+    lower_clean = clean_text.strip().lower()
+    if getattr(conv, "holiday_offer_pending", False):
+        if re.match(r"^(no|nope|not now|skip|continue without|no thanks|pass)\b", lower_clean):
+            if hasattr(repo, "update_conversation_meta"):
+                repo.update_conversation_meta(
+                    user.business_id,
+                    year,
+                    month,
+                    holiday_offer_pending=False,
+                    holiday_offer_dismissed=True,
+                )
+            model_msg = ChatMessage(
+                id=f"msg_mod_{year}_{month:02d}_{id(clean_text)}_nohol",
+                conversation_id=conv.id,
+                business_id=user.business_id,
+                role="model",
+                content="We'll continue with your business-focused strategy.",
+            )
+            repo.append_message(user.business_id, year, month, model_msg)
+            return {
+                "message": model_msg.model_dump(),
+                "total_captions": 0,
+                "holiday_offer": False,
+                "action": "holiday_offer_declined",
+            }
+        if re.search(r"\b(yes|yeah|sure|holiday|holidays|observance|observances|show me)\b", lower_clean):
+            if hasattr(repo, "update_conversation_meta"):
+                repo.update_conversation_meta(
+                    user.business_id,
+                    year,
+                    month,
+                    holiday_offer_pending=False,
+                )
+            model_msg = ChatMessage(
+                id=f"msg_mod_{year}_{month:02d}_{id(clean_text)}_yeshol",
+                conversation_id=conv.id,
+                business_id=user.business_id,
+                role="model",
+                content=f"Opening {month_name} {year} observances so you can pick the holidays that fit {prof.business_name}.",
+            )
+            repo.append_message(user.business_id, year, month, model_msg)
+            return {
+                "message": model_msg.model_dump(),
+                "total_captions": 0,
+                "holiday_offer": False,
+                "action": "open_holidays",
+                "next_route": "/month-observances",
+            }
 
     # 2. Spending guard check: enforce rate limit, daily/monthly allowance, and $20 auto-suspension
     guard = get_spending_guard()
@@ -508,6 +585,7 @@ async def send_chat_message(
         return {
             "message": model_msg.model_dump(),
             "total_captions": 0,
+            "holiday_offer": False,
         }
 
     # 3. Stream from deployed Reasoning Engine on Agent Runtime or local unified ADK entrypoint
@@ -533,6 +611,7 @@ async def send_chat_message(
             "year": year,
             "month": month,
             "month_name": month_name,
+            "include_observances": False,
         }
         event_stream = soco_entrypoint_node(node_input)
 
@@ -565,6 +644,22 @@ async def send_chat_message(
     output_tokens = max(30, len(resp_content.split()) * 4)
     guard.record_usage(user.business_id, input_tokens=input_tokens, output_tokens=output_tokens)
 
+    # Offer relevant social media holidays ONLY after generating initial business drafts
+    holiday_offer = False
+    if (
+        total_captions > 0
+        and not getattr(conv, "holiday_offer_dismissed", False)
+        and not getattr(conv, "selected_observances", [])
+    ):
+        holiday_offer = True
+        if hasattr(repo, "update_conversation_meta"):
+            repo.update_conversation_meta(
+                user.business_id,
+                year,
+                month,
+                holiday_offer_pending=True,
+            )
+
     model_msg = ChatMessage(
         id=f"msg_mod_{year}_{month:02d}_{id(resp_content)}",
         conversation_id=f"conv_{user.business_id}_{year}_{month:02d}",
@@ -579,6 +674,7 @@ async def send_chat_message(
     return {
         "message": model_msg.model_dump(),
         "total_captions": total_captions,
+        "holiday_offer": holiday_offer,
     }
 
 
@@ -641,11 +737,33 @@ async def create_admin_invitation(
 async def list_captions(
     month: str | None = None,
     year: int | None = None,
+    board_only: bool = False,
+    saved_only: bool = False,
+    platform: str | None = None,
+    caption_status: str | None = None,
+    search: str | None = None,
     user: AuthUser = Depends(get_current_user),
 ):
-    """List saved draft captions for authenticated business."""
+    """List strategy board or saved library draft captions for authenticated business."""
     repo = get_persistence_repository()
     caps = repo.list_captions(user.business_id, month=month, year=year)
+    if board_only:
+        caps = [c for c in caps if getattr(c, "in_strategy_board", True)]
+    if saved_only:
+        caps = [c for c in caps if getattr(c, "saved_to_library", False)]
+    if platform and platform.lower() != "all":
+        caps = [c for c in caps if c.platform.lower() == platform.lower()]
+    if caption_status and caption_status.lower() != "all":
+        caps = [c for c in caps if c.status.value.lower() == caption_status.lower()]
+    if search and search.strip():
+        q = search.strip().lower()
+        caps = [
+            c
+            for c in caps
+            if q in (c.concept_title or "").lower()
+            or q in (c.caption_text or "").lower()
+            or any(q in h.lower() for h in (c.hashtags or []))
+        ]
     return [c.model_dump() for c in caps]
 
 
@@ -764,8 +882,16 @@ async def select_platforms_for_news(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(err))
 
     # Generate draft captions specifically for the approved article on the selected platforms
+    guard = get_spending_guard()
+    allowed, guard_reason = guard.can_proceed(user.business_id)
+    if not allowed:
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=guard_reason)
+
     industry_profile = get_industry_profile(prof.industry)
-    year, month, month_name = get_current_month_info()
+    curr_year, curr_month, curr_month_name = get_current_month_info()
+    year = req.year or curr_year
+    month = req.month or curr_month
+    month_name = calendar.month_name[month] if 1 <= month <= 12 else curr_month_name
     created_captions: list[CaptionDraft] = []
 
     for plt in req.platforms:
@@ -774,7 +900,7 @@ async def select_platforms_for_news(
             concept_title=article.title,
             source_type=CaptionSourceType.APPROVED_NEWS,
             platform=plt,
-            extra_details=article.summary,
+            extra_details=f"Source: {article.source} ({article.publication_date}). {article.summary}",
         )
         cap_id = f"cap_news_{article.id[:8]}_{plt.lower()[:4]}"
         cap = CaptionDraft(
@@ -792,14 +918,21 @@ async def select_platforms_for_news(
             status=CaptionStatus.DRAFT,
             tone=prof.tone,
             voice=prof.voice,
-            notes_for_user=f"Draft generated from approved news article '{article.title}'.",
+            notes_for_user=f"Draft generated from approved news article '{article.title}' ({article.source}).",
             is_ai_generated=is_ai,
             grounding_warnings=warnings,
+            in_strategy_board=req.add_to_board,
+            saved_to_library=False,
         )
         created_captions.append(cap)
         repo.save_caption(user.business_id, cap)
 
     approval_mgr.register_captions(user.business_id, created_captions)
+    guard.record_usage(
+        user.business_id,
+        input_tokens=max(120, len(created_captions) * 180),
+        output_tokens=max(100, len(created_captions) * 160),
+    )
 
     return {
         "article": article.model_dump(),

@@ -30,4 +30,7 @@ class MonthlyConversation(BaseModel):
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     summary: str | None = None
+    holiday_offer_pending: bool = False
+    holiday_offer_dismissed: bool = False
+    selected_observances: list[str] = Field(default_factory=list)
     messages: list[ChatMessage] = Field(default_factory=list)

@@ -97,7 +97,7 @@ def test_realistic_business_scenario_end_to_end(client, test_repo):
     weeks_present = {c.week_number for c in saved_caps}
     assert {1, 2, 3, 4}.issubset(weeks_present), f"Missing weeks in {weeks_present}"
 
-    # Verify event and observance badges / sources
+    # Verify business event sources and V4.2 rule: holidays are offered AFTER business drafts, never auto-generated
     has_event = any(c.source_type == CaptionSourceType.USER_EVENT for c in saved_caps)
     observance_types = {
         CaptionSourceType.FEDERAL_HOLIDAY,
@@ -106,7 +106,8 @@ def test_realistic_business_scenario_end_to_end(client, test_repo):
     }
     has_holiday = any(c.source_type in observance_types for c in saved_caps)
     assert has_event, "At least one post must be tied to user planned events"
-    assert has_holiday, "At least one post must be tied to monthly observances"
+    assert not has_holiday, "V4.2 must not auto-generate holiday posts before user opts in"
+    assert chat_data.get("holiday_offer") is True, "SoCo must offer holidays after initial business drafts"
 
     # 4. Edit and approve individual post
     target_cap = saved_caps[0]
