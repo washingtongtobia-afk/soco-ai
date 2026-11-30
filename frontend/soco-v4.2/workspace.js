@@ -338,6 +338,11 @@ async function handleGoogleSignIn() {
       appState.waitlistMessage =
         err.data.detail.message || 'Your account is on the SoCo private beta waitlist.';
       appState.view = 'pending';
+    } else if (err.code === 'auth/operation-not-allowed') {
+      appState.authNotice =
+        'Google Sign-In is not yet enabled in Firebase Console → Authentication → Sign-in method for this project.';
+    } else if (err.code === 'auth/popup-closed-by-user') {
+      appState.authNotice = 'Google Sign-In popup was closed before completing sign-in.';
     } else {
       appState.authNotice = err.message || 'Google Sign-In did not complete.';
     }
@@ -1054,13 +1059,36 @@ function renderAuth() {
       ${appState.authConfig.demo_enabled ? btn('Try Interactive Demo', 'launchDemo') : ''}
       <div class="auth-divider">
         <details class="auth-details">
-          <summary>Sign in with existing account or invitation code</summary>
-          <form id="email-login-form" style="margin-top:10px">
+          <summary>Have a beta invitation code or existing account?</summary>
+          <div style="margin-top:10px">
+            <label for="google-invite-code">Beta invitation code (optional for Google Sign-In)</label>
+            <input id="google-invite-code" type="text" placeholder="SOCO-XXXX-XXXX">
+          </div>
+          <form id="email-login-form" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+            <small><b>Existing account sign-in</b></small>
             <label for="login-email">Email address</label>
             <input id="login-email" type="email" required placeholder="you@business.com">
             <label for="login-password">Password</label>
             <input id="login-password" type="password" required placeholder="Password">
             <button type="submit" class="primary" style="margin-top:10px" ${appState.busy ? 'disabled' : ''}>Sign In</button>
+          </form>
+          <form id="invite-register-form" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+            <small><b>Create account with beta invitation code</b></small>
+            <label for="reg-code">Invitation code</label>
+            <input id="reg-code" type="text" required placeholder="SOCO-XXXX-XXXX">
+            <label for="reg-email">Email address</label>
+            <input id="reg-email" type="email" required placeholder="you@business.com">
+            <label for="reg-password">Password</label>
+            <input id="reg-password" type="password" required minlength="8" placeholder="At least 8 characters">
+            <label for="reg-biz">Business name</label>
+            <input id="reg-biz" type="text" required placeholder="Your business name">
+            <label for="reg-industry">Industry</label>
+            <select id="reg-industry">${INDUSTRIES.map((i) => `<option value="${esc(i.value)}">${esc(i.label)}</option>`).join('')}</select>
+            <label for="reg-location">Business location</label>
+            <input id="reg-location" type="text" required placeholder="City, State">
+            <label for="reg-desc">About your business</label>
+            <textarea id="reg-desc" required minlength="10" placeholder="Services, mission, or specialties"></textarea>
+            <button type="submit" class="primary" style="margin-top:10px" ${appState.busy ? 'disabled' : ''}>Redeem Invitation &amp; Create Account</button>
           </form>
         </details>
       </div>`;
@@ -1692,6 +1720,38 @@ document.addEventListener('submit', async (e) => {
       appState.profile = res.profile;
       const done = Boolean(res.profile && res.profile.onboarding_completed !== false);
       location.href = done ? 'chat.html' : 'onboarding.html';
+      return;
+    }
+
+    if (form.id === 'invite-register-form') {
+      const invitation_code = $('#reg-code')?.value?.trim() || '';
+      const email = $('#reg-email')?.value?.trim() || '';
+      const password = $('#reg-password')?.value || '';
+      const business_name = $('#reg-biz')?.value?.trim() || '';
+      const industry = $('#reg-industry')?.value || INDUSTRIES[0].value;
+      const business_location = $('#reg-location')?.value?.trim() || '';
+      const business_description = $('#reg-desc')?.value?.trim() || '';
+      appState.busy = true;
+      appState.authNotice = '';
+      render();
+      const res = await apiFetch('/api/auth/register', {
+        method: 'POST',
+        noAuth: true,
+        body: JSON.stringify({
+          invitation_code,
+          email,
+          password,
+          business_name,
+          industry,
+          business_location,
+          business_description,
+          preferred_platforms: [...PLATFORMS],
+        }),
+      });
+      setSessionAuth(res.token, 'authenticated');
+      appState.user = res.user;
+      appState.profile = res.profile;
+      location.href = 'chat.html';
       return;
     }
   } catch (err) {

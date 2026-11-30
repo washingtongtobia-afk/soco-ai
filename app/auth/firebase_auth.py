@@ -117,6 +117,26 @@ class FirebaseAuthService(BaseAuthService):
         email: str,
         password: str,
     ) -> tuple[AuthUser, str]:
+        if self._firebase_available:
+            api_key = os.environ.get("FIREBASE_WEB_API_KEY", "").strip()
+            if api_key:
+                try:
+                    import httpx
+
+                    resp = httpx.post(
+                        f"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={api_key}",
+                        json={"email": email, "password": password, "returnSecureToken": True},
+                        timeout=15.0,
+                    )
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        id_token = data["idToken"]
+                        user = self.verify_token(id_token)
+                        return user, id_token
+                except Exception as exc:
+                    logger.info("Firebase password login attempt fell through: %s", exc)
+            if self._is_production:
+                raise PermissionError("Invalid email or password.")
         return self._fallback.login_business(email, password)
 
     def verify_google_id_token(self, id_token: str) -> AuthUser:

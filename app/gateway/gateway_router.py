@@ -173,6 +173,14 @@ async def register(req: RegisterRequest):
     )
     repo.update_notification_preferences(user.business_id, prefs)
 
+    if hasattr(repo, "approve_beta_member"):
+        repo.approve_beta_member(
+            email=user.email,
+            source="invitation",
+            uid=user.uid,
+            notes=f"Registered with invitation code {req.invitation_code.strip().upper()}",
+        )
+
     _, token = auth_svc.login_business(req.email, req.password)
     return {
         "user": user.model_dump(),
