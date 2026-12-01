@@ -165,6 +165,21 @@ class FirebaseAuthService(BaseAuthService):
             "Enable Firebase Auth and Google Sign-In provider to verify Google ID tokens."
         )
 
+    def issue_demo_session(
+        self,
+        email: str,
+        password: str,
+        invitation_code: str,
+    ) -> tuple[AuthUser, str]:
+        """Provision or sign in an isolated interactive demo identity without creating Firebase users."""
+        if not (email.startswith("demo_") and email.endswith("@soco.local")):
+            raise PermissionError("Demo session issuance is restricted strictly to isolated demo identities.")
+        try:
+            return self._fallback.login_business(email, password)
+        except Exception:
+            self._fallback.register_business(email, password, invitation_code)
+            return self._fallback.login_business(email, password)
+
     def verify_token(self, token: str) -> AuthUser:
         if self._firebase_available:
             from firebase_admin import auth
@@ -180,9 +195,15 @@ class FirebaseAuthService(BaseAuthService):
                     business_id=business_id,
                 )
             except Exception as fb_exc:
-                # In non-production (local dev / staging demo), allow fallback verification
-                # for isolated demo / legacy tokens while still verifying Firebase tokens first.
+                allow_demo = os.environ.get("ALLOW_DEMO_LOGIN", "").lower() == "true"
                 if self._is_production:
+                    if allow_demo:
+                        try:
+                            demo_user = self._fallback.verify_token(token)
+                            if demo_user.email.startswith("demo_") and demo_user.email.endswith("@soco.local"):
+                                return demo_user
+                        except Exception:
+                            pass
                     raise PermissionError(f"Invalid Firebase ID token: {fb_exc}") from fb_exc
                 try:
                     return self._fallback.verify_token(token)

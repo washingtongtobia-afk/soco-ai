@@ -303,20 +303,23 @@ async def demo_login(req: DemoLoginRequest = DemoLoginRequest()):
 
     user = None
     token = None
-    try:
-        user, token = auth_svc.login_business(demo_email, demo_password)
-    except Exception:
-        pass
+    demo_code = f"SOCO-DEMO-{req.industry.value.upper()[:8]}"
+    inv_svc.create_invitation(demo_code, max_uses=9999, notes="Local demo account")
 
-    if user is None:
-        demo_code = f"SOCO-DEMO-{req.industry.value.upper()[:8]}"
-        inv_svc.create_invitation(demo_code, max_uses=9999, notes="Local demo account")
-        user = auth_svc.register_business(
-            email=demo_email,
-            password=demo_password,
-            invitation_code=demo_code,
-        )
-        _, token = auth_svc.login_business(demo_email, demo_password)
+    if hasattr(auth_svc, "issue_demo_session"):
+        user, token = auth_svc.issue_demo_session(demo_email, demo_password, demo_code)
+    else:
+        try:
+            user, token = auth_svc.login_business(demo_email, demo_password)
+        except Exception:
+            pass
+        if user is None:
+            user = auth_svc.register_business(
+                email=demo_email,
+                password=demo_password,
+                invitation_code=demo_code,
+            )
+            _, token = auth_svc.login_business(demo_email, demo_password)
 
     profile = repo.get_profile(user.business_id)
     if not profile:

@@ -433,3 +433,65 @@ def test_observances_selection_and_explicit_generation(env_setup):
     cap = gen.json()["captions"][0]
     assert cap["in_strategy_board"] is False
     assert cap["status"] == "draft"
+
+
+# ============================================================================
+# 7. Demo Cannot Bypass Spending Safeguards & Production Token Isolation
+# ============================================================================
+def test_demo_cannot_bypass_spending_safeguards_and_prod_token_isolation(env_setup, monkeypatch):
+    client, _, fb_auth, guard = env_setup
+
+    demo_resp = client.post("/api/auth/demo-login", json={"industry": "construction_civil_engineering"})
+    assert demo_resp.status_code == 200
+    demo_token = demo_resp.json()["token"]
+    demo_hdr = {"Authorization": f"Bearer {demo_token}"}
+
+    # Simulate reaching the $20.00 hard monthly spending suspension cap
+    guard.simulate_spending_increase(20.00)
+    assert guard.get_system_summary().is_suspended is True
+
+    # Demo chat request MUST be blocked by spending guard
+    chat_blocked = client.post(
+        "/api/chat/message",
+        headers=demo_hdr,
+        json={"message": "We completed a bridge retrofit.", "year": 2026, "month": 11},
+    )
+    assert chat_blocked.status_code == 200
+    assert chat_blocked.json()["total_captions"] == 0
+    assert chat_blocked.json()["message"]["card_type"] == "spending_limit"
+
+    # Demo news discovery & observance generation MUST return 429 when suspended
+    assert client.post("/api/news/discover", headers=demo_hdr, json={}).status_code == 429
+    assert (
+        client.post(
+            "/api/observances/generate",
+            headers=demo_hdr,
+            json={
+                "year": 2026,
+                "month": 11,
+                "observances": [{"name": "Veterans Day", "day": 11, "date_str": "2026-11-11"}],
+                "platforms": ["LinkedIn"],
+            },
+        ).status_code
+        == 429
+    )
+
+    # In production mode with Firebase active + ALLOW_DEMO_LOGIN=true:
+    # isolated demo tokens work, while non-demo local tokens are strictly rejected (401).
+    guard.reset_for_testing()
+    monkeypatch.setenv("ALLOW_DEMO_LOGIN", "true")
+    fb_auth._is_production = True
+    fb_auth._firebase_available = True
+    with patch("firebase_admin.auth.verify_id_token", side_effect=ValueError("Not a Firebase JWT")):
+        # Isolated demo token still accepted on usage endpoint
+        assert client.get("/api/business/usage", headers=demo_hdr).status_code == 200
+        # Non-demo local token MUST be rejected in production
+        local_user, local_tok = fb_auth._fallback.register_business(
+            "non_demo@example.com", "StrongPassword123!", "PHASE2-BETA-KEY"
+        ), None
+        _, local_tok = fb_auth._fallback.login_business("non_demo@example.com", "StrongPassword123!")
+        assert (
+            client.get("/api/business/usage", headers={"Authorization": f"Bearer {local_tok}"}).status_code
+            == 401
+        )
+
