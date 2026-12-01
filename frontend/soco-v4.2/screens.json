@@ -1,0 +1,74 @@
+[
+  {
+    "screen": "Landing Page",
+    "file": "index.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "Dynamic Industry Preview",
+    "file": "industry-preview.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "Monthly Strategist Chat",
+    "file": "chat.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "Strategy Board",
+    "file": "strategy-board.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "Saved Draft Captions",
+    "file": "saved-captions.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "Industry News Review",
+    "file": "industry-news.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "Social Media Holiday Selection",
+    "file": "month-observances.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "New Month & Conversation History",
+    "file": "conversation-history.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "Business Onboarding",
+    "file": "onboarding.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "Settings & Business Profile",
+    "file": "settings.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "Sign In & Beta Access",
+    "file": "signin.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  },
+  {
+    "screen": "Beta Access Registration",
+    "file": "beta.html",
+    "approval": "approved by user",
+    "mode": "local preview"
+  }
+]

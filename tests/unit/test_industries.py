@@ -10,16 +10,21 @@ from app.models.industry import IndustryType
 
 
 def test_four_industries_defined():
-    """Verify all four required industries are present."""
+    """Verify all nine required industries (including 4 original core industries) are present."""
     supported = list_supported_industries()
-    assert len(supported) == 4
+    assert len(supported) == 9
     ids = {p.id for p in supported}
-    assert ids == {
+    assert {
         IndustryType.CONSTRUCTION_CIVIL_ENGINEERING,
         IndustryType.NONPROFIT,
         IndustryType.RESTAURANT,
         IndustryType.LAW_OFFICE,
-    }
+        IndustryType.REAL_ESTATE,
+        IndustryType.ECOMMERCE_RETAIL,
+        IndustryType.BEAUTY_SALON,
+        IndustryType.FITNESS_HEALTHCARE,
+        IndustryType.EDUCATION,
+    } == ids
 
 
 def test_construction_civil_engineering_profile():

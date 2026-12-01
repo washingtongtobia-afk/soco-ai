@@ -8,6 +8,9 @@
  * 3. Continuous monthly conversations — auto-greeting on new month without re-onboarding.
  * 4. Human-in-the-loop draft safeguard — no auto-posting.
  * 5. Multi-tenant isolation through Bearer token auth.
+ * 6. Responsive 9-industry dynamic preview showcase.
+ * 7. Unified Monthly Strategy Board with live review progress and bulk approvals.
+ * 8. Modal-based News Platform Selection with explicit review.
  */
 
 // ============================================================================
@@ -23,12 +26,244 @@ const state = {
   news: [],
   notifications: [],
   unreadNotifsCount: 0,
-  selectedIndustry: null,
-  activeView: 'chat', // 'chat' | 'captions' | 'news'
+  selectedIndustry: 'construction_civil_engineering',
+  activeBoardWeek: 'all', // 'all' | '1' | '2' | '3' | '4' | '5'
+  activeView: 'chat', // 'chat' | 'board' | 'captions' | 'news'
 };
 
 // ============================================================================
-// 2. API Client Helpers
+// 2. 9 Supported Industry Showcase Metadata
+// ============================================================================
+const INDUSTRY_SHOWCASE_DATA = {
+  construction_civil_engineering: {
+    title: 'Construction / Civil Engineering',
+    bizName: 'Skyline Civil Constructors',
+    subtext: "Tell me about upcoming project milestones, equipment arrivals, or team wins, and I'll build your monthly drafts.",
+    observances: ['🏗️ Careers in Construction Month (Oct 1-31)', '👷 World Architecture Day (Oct 5)'],
+    userMsg: 'We poured foundation on the Midtown bridge project this week and welcomed 3 new civil project engineers.',
+    socoReply: '🚀 Excellent milestones! I drafted <strong>3 tailored post concepts</strong> celebrating team growth and highlighting structural safety standards.',
+    icon: '🏗️',
+    badge: 'Infrastructure & Heavy Civil',
+    tone: 'Professional, confident, and informative',
+    desc: 'Highlight job site progress, structural safety culture, infrastructure bid wins, and engineering innovation with an authoritative, practical voice.',
+    features: [
+      'Safety culture & OSHA compliance spotlights',
+      'Project milestones & public bid awards',
+      'Drone surveying & BIM innovations',
+      'Subcontractor & skilled trade appreciation',
+    ],
+    post: {
+      platform: 'LinkedIn',
+      date: 'Week 1 • Engineering Milestone & Team Spotlight',
+      body: 'Excited to report foundation pour complete on the Midtown Bridge project! With 3 new civil project engineers on site, our team continues to build the infrastructure Atlanta relies on every day with safety first.',
+      tags: '#CivilEngineering #Infrastructure #AtlantaConstruction #WorkplaceSafety',
+    },
+    demoBtnText: '⚡ Launch Construction Interactive Demo',
+  },
+  nonprofit: {
+    title: 'Nonprofit & Philanthropy',
+    bizName: 'HopeWorks Global Community',
+    subtext: "Tell me about your donor drives, volunteer rallies, or verified community impact milestones.",
+    observances: ['🌍 World Food Day (Oct 16)', '🤝 Global Diversity Awareness Month (Oct 1-31)'],
+    userMsg: 'Our clean water mobile pantry reached 380 local families this weekend, and our annual matching gala tickets launch Tuesday.',
+    socoReply: '🌟 Tremendous impact! I drafted <strong>3 donor-inspiring posts</strong> spotlighting volunteer drivers and opening matching campaign contributions.',
+    icon: '🤝',
+    badge: 'Community Impact & Mission-Driven',
+    tone: 'Compassionate, urgent, and community-centered',
+    desc: 'Inspire donors and rally volunteers with moving beneficiary impact stories, transparent fund utilization metrics, and seasonal matching campaign drives.',
+    features: [
+      'Beneficiary stories & verified impact metrics',
+      'Volunteer highlights & community drives',
+      'Matching gift & giving season urgency',
+      'Corporate partner acknowledgments',
+    ],
+    post: {
+      platform: 'Instagram',
+      date: 'Week 1 • Community Impact Spotlight',
+      body: 'Because of your generous support, 380 local families received warm meals and fresh groceries this weekend! Swipe to see how volunteer drivers packed our mobile pantry van. Tap the link in bio to help us reach our $5,000 monthly matching goal.',
+      tags: '#NonprofitWork #CommunityCare #EndHunger #MakeADifference',
+    },
+    demoBtnText: '⚡ Launch Nonprofit Interactive Demo',
+  },
+  restaurant: {
+    title: 'Restaurant & Food Service / Café',
+    bizName: 'Bella Cucina Bistro',
+    subtext: "Tell me about seasonal menu additions, chef specials, weekend tastings, or patio celebrations.",
+    observances: ['🍝 National Pasta Day (Oct 17)', '🍷 National Seafood Month (Oct 1-31)'],
+    userMsg: "Fresh out of the wood-fired brick oven: our heirloom Margherita with cold-pressed olive oil, plus Friday wine tasting slots.",
+    socoReply: '🔥 Mouthwatering updates! I drafted <strong>3 sensory-rich posts</strong> celebrating culinary craftsmanship, local basil harvest, and table reservations.',
+    icon: '🍽️',
+    badge: 'Sensory Dining & Local Foodie',
+    tone: 'Friendly, engaging, and conversational',
+    desc: 'Drive table bookings and foot traffic with mouth-watering specials, behind-the-scenes kitchen stories, local farm partners, and seasonal beverage pairings.',
+    features: [
+      'Chef specials & limited seasonal menus',
+      'Behind-the-scenes prep & culinary stories',
+      'Weekend brunch & happy hour callouts',
+      'Customer review & foodie tag features',
+    ],
+    post: {
+      platform: 'Instagram',
+      date: 'Week 1 • Culinary Showcase & Special',
+      body: "Fresh out of the wood-fired brick oven! 🔥 Tonight's heirloom Margherita is finished with cold-pressed olive oil and sweet basil harvested this morning. Grab a booth before the dough runs out! What's your must-have weekend slice?",
+      tags: '#WoodFiredPizza #FoodieFavorites #AtlantaDining #FarmToTableEats',
+    },
+    demoBtnText: '⚡ Launch Restaurant Interactive Demo',
+  },
+  law_office: {
+    title: 'Law Office & Legal Practice',
+    bizName: 'Sterling & Partners Legal',
+    subtext: "Tell me about regulatory changes, courtroom wins, client advisory seminars, or practice recognitions.",
+    observances: ['⚖️ National Pro Bono Week (Oct 20-26)', '🔒 Cybersecurity Awareness Month (Oct 1-31)'],
+    userMsg: 'New commercial leasing rate escalation statutes take effect in Georgia next month, and our senior partner was named Super Lawyer.',
+    socoReply: '📜 Authoritative insight! I drafted <strong>3 high-trust thought leadership posts</strong> breaking down commercial tenant protective checkpoints.',
+    icon: '⚖️',
+    badge: 'Authority & Client Advocacy',
+    tone: 'Professional, authoritative, and client-reassuring',
+    desc: 'Demystify complex legal statutes, explain new client rights, summarize key appellate takeaways, and establish courtroom credibility.',
+    features: [
+      'Plain-English legal rights explainers',
+      'Case study & verdict milestones',
+      'Statute of limitations & compliance alerts',
+      'Community advocacy & client testimonials',
+    ],
+    post: {
+      platform: 'LinkedIn',
+      date: 'Week 1 • Commercial Leasing Advisory',
+      body: 'Did you know that in commercial lease agreements, an ambiguous escalation clause can trigger unexpected 15% rate increases? Before signing, review our three vital protective checkpoints every tenant operator should examine.',
+      tags: '#BusinessLaw #CommercialLeasing #LegalAdvice #ContractReview',
+    },
+    demoBtnText: '⚡ Launch Law Office Interactive Demo',
+  },
+  real_estate: {
+    title: 'Real Estate',
+    bizName: 'Oakwood Luxury Realty',
+    subtext: "Tell me about luxury listings, open houses, price adjustments, or neighborhood market statistics.",
+    observances: ['🏡 National Community Planning Month (Oct 1-31)', '🗺️ World Habitat Day (Oct 5)'],
+    userMsg: "Just listed a $1.8M estate in Oakwood Hills with an entertainer's chef kitchen, and hosting an open tour this Saturday 1-4 PM.",
+    socoReply: '✨ Breathtaking listing! I drafted <strong>3 luxury narrative posts</strong> with walkthrough highlights, sunset patio imagery, and open house invitations.',
+    icon: '🏡',
+    badge: 'High-Ticket Visuals & Local Authority',
+    tone: 'Professional, aspirational, and community-centered',
+    desc: 'Elevate luxury listings, neighborhood spotlights, buyer and seller advice, and local market trends with polished, engaging social narratives.',
+    features: [
+      'New listing walkthroughs & photo carousels',
+      'Neighborhood guides & local market stats',
+      'First-time buyer & seller tips',
+      'Open house schedules & client success stories',
+    ],
+    post: {
+      platform: 'Instagram',
+      date: 'Week 1 • Just Listed Walkthrough',
+      body: "✨ Just listed in historic Oakwood Hills! 4 beds, 3 baths, and an entertainer's backyard built for sunset dinners. Swipe through the chef's kitchen, or join us this Saturday 1-4 PM for the open tour. What's your favorite detail?",
+      tags: '#OakwoodHillsRealEstate #JustListed #DreamHomeFinder #AtlantaHomes',
+    },
+    demoBtnText: '⚡ Launch Real Estate Interactive Demo',
+  },
+  ecommerce_retail: {
+    title: 'E-commerce / Retail',
+    bizName: 'Modern Haven Apparel',
+    subtext: "Tell me about new capsule drops, subscriber VIP promos, styling guides, or flash inventory updates.",
+    observances: ['🛍️ National Handbag Day (Oct 10)', '🏷️ Get to Know Your Customers Day (Oct 15)'],
+    userMsg: 'The Autumn Linen Capsule is officially here with European flax essentials, and small batch stock is 40% reserved.',
+    socoReply: '🍂 High conversion momentum! I drafted <strong>3 urgency-focused shopping posts</strong> with styled day-to-night lookbooks and direct product tags.',
+    icon: '🛍️',
+    badge: 'Conversion-Focused & Seasonal',
+    tone: 'Vibrant, trendy, and conversion-focused',
+    desc: 'Convert browsers into loyal buyers with product drops, user-generated styling carousels, VIP flash sales, and behind-the-scenes design reveals.',
+    features: [
+      'New collection drops & unboxing reels',
+      'Styling tips & customer look spotlights',
+      'Limited-time promos & VIP flash deals',
+      'Behind-the-scenes sourcing & craftsmanship',
+    ],
+    post: {
+      platform: 'Instagram',
+      date: 'Week 1 • Autumn Capsule Drop',
+      body: 'The Autumn Capsule is officially here! 🍂 Crafted from sustainable European linen, designed to effortlessly take you from morning coffee to evening rooftop dinners. Tap the tag in bio to shop before small batch inventory sells out.',
+      tags: '#CapsuleWardrobe #SustainableStyle #LinenEssentials #NewDrop',
+    },
+    demoBtnText: '⚡ Launch E-Commerce Interactive Demo',
+  },
+  beauty_salon: {
+    title: 'Beauty / Salon',
+    bizName: 'Luxe Glow Salon & Spa',
+    subtext: "Tell me about color transformations, stylist schedule openings, skincare rituals, or product promotions.",
+    observances: ['💇 National Hair Day (Oct 1)', '💆 National Aesthetician Day (Oct 15)'],
+    userMsg: 'Master Stylist Elena just perfected a multi-dimensional honey balayage with Olaplex, with 2 appointment slots open next Thursday.',
+    socoReply: '🍯 Gorgeous transformation! I drafted <strong>3 client-booking showcase posts</strong> featuring multi-slide before/after reels and booking reminders.',
+    icon: '💇',
+    badge: 'Visual Transformations & Self-Care',
+    tone: 'Glamorous, welcoming, and confidence-boosting',
+    desc: 'Showcase breathtaking hair, nail, and skincare transformations, self-care routines, stylist recommendations, and open appointment alerts.',
+    features: [
+      'Before & after hair and skin transformations',
+      'At-home hair maintenance & stylist tips',
+      'Self-care Sunday spa rituals',
+      'Last-minute opening & booking reminders',
+    ],
+    post: {
+      platform: 'Instagram',
+      date: 'Week 1 • Transformation Spotlight',
+      body: 'From brassy fade to sun-kissed honey balayage! 🍯 Master Stylist Elena spent 3 hours perfecting this multi-dimensional blend with Olaplex care. Swipe right to see the before! Two appointment slots open next Thursday—link in bio to claim.',
+      tags: '#BalayageBlonde #SalonTransformation #AtlantaHairStylist #HealthyHair',
+    },
+    demoBtnText: '⚡ Launch Beauty & Salon Interactive Demo',
+  },
+  fitness_healthcare: {
+    title: 'Fitness / Healthcare',
+    bizName: 'Apex Performance & Health',
+    subtext: "Tell me about training challenges, mobility clinics, member achievements, or physical therapy advice.",
+    observances: ['🏋️ National Physical Therapy Month (Oct 1-31)', '🧠 World Mental Health Day (Oct 10)'],
+    userMsg: "Form Check Friday trap-bar deadlift breakdown is live, plus Coach Marcus's hip mobility workshop begins tomorrow morning.",
+    socoReply: '💪 Powerful guidance! I drafted <strong>3 high-retention coaching posts</strong> emphasizing spine safety, ground force mechanics, and class signups.',
+    icon: '💪',
+    badge: 'Evidence-Based & Motivational',
+    tone: 'Empowering, motivational, and credible',
+    desc: 'Inspire healthy habits, celebrate athlete milestones, provide injury-prevention guidance, and build an inclusive, supportive community.',
+    features: [
+      'Form check breakdowns & movement tips',
+      'Client transformation & milestone celebrations',
+      'Recovery, nutrition, and hydration facts',
+      'Class schedule & workout challenge updates',
+    ],
+    post: {
+      platform: 'Instagram',
+      date: 'Week 1 • Form & Movement Guide',
+      body: "Form check Friday! 🏋️‍♂️ When loading your trap-bar deadlift, focus on driving the floor away through your heels rather than pulling with your lower back. Your spine will thank you! Drop your personal best below or try Coach Marcus's mobility class tomorrow.",
+      tags: '#StrengthTraining #FormCheckFriday #FitnessMotivation #MobilityWorkout',
+    },
+    demoBtnText: '⚡ Launch Fitness Interactive Demo',
+  },
+  education: {
+    title: 'Education',
+    bizName: 'Horizon STEM Academy',
+    subtext: "Tell me about student project awards, open house tours, faculty research, or admissions timelines.",
+    observances: ["📚 World Teachers' Day (Oct 5)", '🔬 National STEM/STEAM Day (Oct 8)'],
+    userMsg: 'Our junior robotics rover team took 1st place in regional qualifiers, and virtual open house registrations open this Tuesday.',
+    socoReply: '🎓 Inspiring achievement! I drafted <strong>3 community celebration posts</strong> honoring student innovation and guiding prospective parents.',
+    icon: '🎓',
+    badge: 'Academic Breakthroughs & Student Life',
+    tone: 'Inspiring, knowledgeable, and encouraging',
+    desc: 'Highlight academic achievements, campus culture, admissions deadlines, STEM projects, and lifelong learning success stories.',
+    features: [
+      'Student innovation & faculty research spotlights',
+      'Admissions deadlines & financial aid tips',
+      'Study strategies & career readiness workshops',
+      'Alumni achievements & campus events',
+    ],
+    post: {
+      platform: 'LinkedIn',
+      date: 'Week 1 • Academic Excellence & Awards',
+      body: 'Curiosity in action! 🔬 Our junior robotics team just qualified for regional finals with their autonomous rover built entirely in our lab. Huge congratulations to our student innovators! Learn how our hands-on STEM curriculum prepares future leaders—virtual open house this Tuesday.',
+      tags: '#STEMEducation #StudentSuccess #RoboticsTeam #FutureEngineers #HigherEd',
+    },
+    demoBtnText: '⚡ Launch Education Interactive Demo',
+  },
+};
+
+// ============================================================================
+// 3. API Client Helpers
 // ============================================================================
 async function api(endpoint, options = {}) {
   const headers = {
@@ -69,7 +304,7 @@ async function api(endpoint, options = {}) {
 }
 
 // ============================================================================
-// 3. UI Helpers: Toasts, Modals, Escaping
+// 4. UI Helpers: Toasts, Modals, Escaping
 // ============================================================================
 function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
@@ -136,10 +371,109 @@ function closeModal(modalId) {
 }
 
 // ============================================================================
-// 4. Authentication, Profile & Demo Flow
+// 5. Dynamic Industry Showcase Controller
+// ============================================================================
+function updateIndustryShowcase(industryKey) {
+  const data = INDUSTRY_SHOWCASE_DATA[industryKey] || INDUSTRY_SHOWCASE_DATA.construction_civil_engineering;
+  state.selectedIndustry = industryKey;
+
+  // Illustrated Mockup Left Column Bindings
+  const bizEl = document.getElementById('demo-biz-name');
+  if (bizEl) bizEl.textContent = data.bizName || 'Skyline Civil Constructors';
+
+  const subEl = document.getElementById('demo-subtext');
+  if (subEl) subEl.textContent = data.subtext || "Tell me about upcoming project milestones, equipment arrivals, or team wins, and I'll build your monthly drafts.";
+
+  const obsBox = document.getElementById('demo-obs-chips');
+  if (obsBox && data.observances) {
+    obsBox.innerHTML = data.observances
+      .map(o => `<span class="demo-obs-chip">${escapeHtml(o)}</span>`)
+      .join('');
+  }
+
+  const userMsgEl = document.getElementById('demo-user-msg');
+  if (userMsgEl) userMsgEl.textContent = data.userMsg || data.post.body;
+
+  const replyEl = document.getElementById('demo-soco-reply');
+  if (replyEl) replyEl.innerHTML = data.socoReply || `🚀 Excellent milestones! I drafted <strong>3 tailored post concepts</strong> celebrating team growth and highlighting structural safety standards.`;
+
+  // Sample Post elements (used in both desktop mockup & mobile preview)
+  const platEl = document.getElementById('showcase-post-platform');
+  if (platEl) {
+    platEl.textContent = data.post.platform;
+    platEl.className = `platform-chip chip-${data.post.platform.toLowerCase()}`;
+  }
+
+  const dateEl = document.getElementById('showcase-post-date');
+  if (dateEl) dateEl.textContent = data.post.date;
+
+  const bodyEl = document.getElementById('showcase-post-body');
+  if (bodyEl) bodyEl.textContent = `"${data.post.body}"`;
+
+  const tagsEl = document.getElementById('showcase-post-tags');
+  if (tagsEl) tagsEl.textContent = data.post.tags;
+
+  // Mobile preview card
+  const mobPlat = document.getElementById('mob-post-platform');
+  if (mobPlat) {
+    mobPlat.textContent = data.post.platform;
+    mobPlat.className = `platform-chip chip-${data.post.platform.toLowerCase()}`;
+  }
+  const mobDate = document.getElementById('mob-post-date');
+  if (mobDate) mobDate.textContent = data.post.date;
+  const mobBody = document.getElementById('mob-post-body');
+  if (mobBody) mobBody.textContent = `"${data.post.body}"`;
+
+  // Demo CTA Button
+  const demoBtn = document.getElementById('btn-showcase-demo');
+  if (demoBtn) {
+    demoBtn.dataset.industry = industryKey;
+    demoBtn.textContent = data.demoBtnText;
+  }
+
+  // Sync Dropdown Select
+  const sel = document.getElementById('homepage-industry-select');
+  if (sel && sel.value !== industryKey) {
+    sel.value = industryKey;
+  }
+
+  // Sync Chips Active State (if chips are present)
+  document.querySelectorAll('.ind-chip-btn').forEach(btn => {
+    const isTarget = btn.dataset.industry === industryKey;
+    btn.classList.toggle('active', isTarget);
+    btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+  });
+
+  // Legacy & test compatibility elements
+  const iconEl = document.getElementById('showcase-icon');
+  if (iconEl) iconEl.textContent = data.icon;
+
+  const titleEl = document.getElementById('showcase-title');
+  if (titleEl) titleEl.textContent = data.title;
+
+  const badgeEl = document.getElementById('showcase-badge');
+  if (badgeEl) badgeEl.textContent = data.badge;
+
+  const toneEl = document.getElementById('showcase-tone');
+  if (toneEl) toneEl.textContent = `Tone: ${data.tone}`;
+
+  const descEl = document.getElementById('showcase-desc');
+  if (descEl) descEl.textContent = data.desc;
+
+  const featEl = document.getElementById('showcase-features');
+  if (featEl) {
+    featEl.innerHTML = data.features
+      .map(f => `<li><span class="check-icon">✓</span> ${escapeHtml(f)}</li>`)
+      .join('');
+  }
+}
+
+// ============================================================================
+// 6. Authentication, Profile & Demo Flow
 // ============================================================================
 async function initApp() {
   bindEvents();
+  updateIndustryShowcase('construction_civil_engineering');
   
   if (state.token) {
     try {
@@ -224,9 +558,14 @@ function renderHeaderPlatforms(platforms) {
 function formatIndustryName(raw) {
   const map = {
     construction_civil_engineering: 'Construction & Civil Eng',
-    nonprofit: 'Nonprofit & Impact',
-    restaurant: 'Restaurant & Dining',
+    nonprofit: 'Nonprofit & Philanthropy',
+    restaurant: 'Restaurant / Café',
     law_office: 'Law Office & Legal',
+    real_estate: 'Real Estate & Property',
+    ecommerce_retail: 'E-Commerce & Retail',
+    beauty_salon: 'Beauty / Salon & Spa',
+    fitness_healthcare: 'Fitness & Healthcare',
+    education: 'Education & Learning',
   };
   return map[raw] || raw;
 }
@@ -275,7 +614,7 @@ async function launchDemoWorkspace(industry = 'construction_civil_engineering') 
 }
 
 // ============================================================================
-// 5. Conversation & Chat Stream
+// 7. Conversation & Chat Stream
 // ============================================================================
 async function loadCurrentConversation() {
   try {
@@ -285,6 +624,11 @@ async function loadCurrentConversation() {
     const titleEl = document.getElementById('chat-month-title');
     if (titleEl) {
       titleEl.textContent = `${conv.month_name} ${conv.year} Strategy Session`;
+    }
+
+    const boardTitleEl = document.getElementById('board-month-title');
+    if (boardTitleEl) {
+      boardTitleEl.textContent = `${conv.month_name} ${conv.year} Strategy Board`;
     }
 
     renderChatMessages(conv.messages || []);
@@ -344,6 +688,11 @@ async function switchMonthConversation(year, month) {
       titleEl.textContent = `${conv.month_name} ${conv.year} Strategy Session`;
     }
 
+    const boardTitleEl = document.getElementById('board-month-title');
+    if (boardTitleEl) {
+      boardTitleEl.textContent = `${conv.month_name} ${conv.year} Strategy Board`;
+    }
+
     renderMonthsNav(state.history);
     renderChatMessages(conv.messages || []);
     scrollToBottom();
@@ -365,7 +714,7 @@ function renderChatMessages(messages) {
       <div class="empty-stream-notice">
         <div class="spark-icon">✨</div>
         <h3>Begin your monthly strategy conversation</h3>
-        <p>Tell SoCo what milestones, promotions, or job site highlights you have coming up this month.</p>
+        <p>Tell SoCo what milestones, promotions, or business highlights you have coming up this month.</p>
       </div>
     `;
     return;
@@ -494,7 +843,7 @@ function renderCaptionsCard(data) {
         ${weeksHtml}
       </div>
       <div class="card-footer-tip">
-        🔒 <strong>Human-in-the-Loop</strong>: All posts remain drafts. Copy directly or edit using the buttons above.
+        🔒 <strong>Human-in-the-Loop</strong>: All posts remain drafts. Switch to the <strong>📋 Strategy Board</strong> above for one-click reviews and approvals!
       </div>
     </div>
   `;
@@ -662,6 +1011,7 @@ async function restoreCaptionVersion(captionId, versionNum) {
       state.captions[idx] = updated;
     }
     await loadCurrentConversation();
+    renderStrategyBoard(state.captions);
   } catch (err) {
     showToast(`Restore failed: ${err.message}`, 'error');
   }
@@ -670,7 +1020,7 @@ async function restoreCaptionVersion(captionId, versionNum) {
 function openCaptionEditor(captionId) {
   let cap = state.captions.find(c => c.id === captionId);
   if (!cap) {
-    const textEl = document.getElementById(`cap-text-${captionId}`);
+    const textEl = document.getElementById(`cap-text-${captionId}`) || document.getElementById(`board-text-${captionId}`);
     const tagEl = document.getElementById(`cap-tags-${captionId}`);
     cap = {
       id: captionId,
@@ -688,7 +1038,7 @@ function openCaptionEditor(captionId) {
 }
 
 // ============================================================================
-// 6. Chat Input & Message Sending
+// 8. Chat Input & Message Sending
 // ============================================================================
 async function handleSendMessage(messageText) {
   if (!messageText || !messageText.trim()) return;
@@ -760,7 +1110,7 @@ function scrollToBottom() {
 }
 
 // ============================================================================
-// 7. News Approval & Platform Selection Workflow
+// 9. Human-in-the-Loop News Approval & Platform Selection Modal
 // ============================================================================
 async function loadNews() {
   try {
@@ -778,26 +1128,40 @@ async function loadNews() {
 async function handleApproveNews(articleId) {
   try {
     const res = await api(`/news/${articleId}/approve`, { method: 'POST' });
-    showToast('Article approved! Select social platforms.', 'info');
-    showPlatformSelectionPrompt(articleId, res.prompt);
+    showToast('Article approved! Select target platforms.', 'info');
+    showPlatformSelectionModal(articleId, res.prompt);
   } catch (err) {
     showToast(`Approval failed: ${err.message}`, 'error');
   }
 }
 
-function showPlatformSelectionPrompt(articleId, promptText) {
-  const defaultPlatforms = state.profile?.preferred_platforms || ['LinkedIn', 'Instagram'];
-  const userSelected = prompt(
-    `${promptText || 'Which platforms would you like to draft captions for?'}\n(Comma-separated, e.g. LinkedIn, Instagram, Facebook):`,
-    defaultPlatforms.join(', ')
-  );
+function showPlatformSelectionModal(articleId, promptText) {
+  const article = state.news.find(n => n.id === articleId);
 
-  if (!userSelected) return;
+  const titleEl = document.getElementById('modal-article-title');
+  if (titleEl) {
+    titleEl.textContent = article ? article.title : 'Approved Industry Article';
+  }
 
-  const platformsList = userSelected.split(',').map(s => s.trim()).filter(Boolean);
-  if (platformsList.length === 0) return;
+  const sourceEl = document.getElementById('modal-article-source');
+  if (sourceEl) {
+    sourceEl.textContent = article ? (article.source || 'Industry News') : 'Industry News';
+  }
 
-  finalizeNewsPlatforms(articleId, platformsList);
+  const idEl = document.getElementById('modal-article-id');
+  if (idEl) {
+    idEl.value = articleId;
+  }
+
+  // Pre-check preferred platforms
+  const userPreferred = state.profile?.preferred_platforms || ['LinkedIn', 'Instagram'];
+  const prefLower = userPreferred.map(p => p.toLowerCase());
+
+  document.querySelectorAll('#form-news-platforms input[name="news-platform"]').forEach(cb => {
+    cb.checked = prefLower.includes(cb.value.toLowerCase());
+  });
+
+  openModal('news-platform-modal');
 }
 
 async function finalizeNewsPlatforms(articleId, platforms) {
@@ -810,6 +1174,9 @@ async function finalizeNewsPlatforms(articleId, platforms) {
     showToast(res.message || 'Draft captions generated for approved article!', 'success');
     await loadCaptions();
     await loadCurrentConversation();
+    if (state.activeView === 'board') {
+      renderStrategyBoard(state.captions);
+    }
   } catch (err) {
     showToast(`Platform selection failed: ${err.message}`, 'error');
   }
@@ -826,21 +1193,280 @@ async function handleRejectNews(articleId) {
 }
 
 // ============================================================================
-// 8. Captions Management Subview
+// 10. Unified Monthly Strategy Board & Review Workflow
 // ============================================================================
 async function loadCaptions() {
   try {
     const caps = await api('/captions');
     state.captions = caps;
+
     const badge = document.getElementById('sidebar-caption-count');
     if (badge) badge.textContent = caps.length;
+
+    const boardBadge = document.getElementById('sidebar-board-count');
+    if (boardBadge) boardBadge.textContent = caps.length;
+
+    renderStrategyBoard(state.captions);
   } catch (err) {
     console.warn('Failed to load captions:', err);
   }
 }
 
+function renderStrategyBoard(captions) {
+  const container = document.getElementById('board-weeks-container');
+  if (!container) return;
+
+  const total = captions.length;
+  const approved = captions.filter(c => c.status === 'approved').length;
+  const draft = captions.filter(c => !c.status || c.status === 'draft').length;
+  const revision = captions.filter(c => c.status === 'needs_revision').length;
+  const rejected = captions.filter(c => c.status === 'rejected').length;
+
+  const pct = total > 0 ? Math.round((approved / total) * 100) : 0;
+
+  // Update Progress Bar & Counters
+  const progressFill = document.getElementById('board-progress-fill');
+  if (progressFill) progressFill.style.width = `${pct}%`;
+
+  const progressLabel = document.getElementById('board-progress-label');
+  if (progressLabel) {
+    progressLabel.textContent = `Review Progress: ${approved} of ${total} Approved (${pct}%)`;
+  }
+
+  const statDraft = document.getElementById('stat-count-draft');
+  if (statDraft) statDraft.textContent = draft;
+
+  const statApproved = document.getElementById('stat-count-approved');
+  if (statApproved) statApproved.textContent = approved;
+
+  const statRevision = document.getElementById('stat-count-revision');
+  if (statRevision) statRevision.textContent = revision;
+
+  // Check if Week 5 exists
+  const hasWeek5 = captions.some(c => c.week_number === 5);
+  const tabWeek5 = document.getElementById('tab-week-5');
+  if (tabWeek5) {
+    tabWeek5.classList.toggle('hidden', !hasWeek5);
+  }
+
+  // Empty state handling
+  if (total === 0) {
+    container.innerHTML = `
+      <div class="empty-stream-notice">
+        <div class="spark-icon">📋</div>
+        <h3>Your Monthly Strategy Board is Ready</h3>
+        <p>Chat with SoCo to share your upcoming business activities and generate your 4-week structured content plan.</p>
+        <button class="btn btn-primary" id="btn-empty-board-chat">💬 Open Monthly Chat</button>
+      </div>
+    `;
+    container.querySelector('#btn-empty-board-chat')?.addEventListener('click', () => switchToView('chat'));
+    return;
+  }
+
+  // Filter by active week tab
+  let filteredCaptions = captions;
+  if (state.activeBoardWeek !== 'all') {
+    const targetWeek = parseInt(state.activeBoardWeek, 10);
+    filteredCaptions = captions.filter(c => (c.week_number || 1) === targetWeek);
+  }
+
+  // Group by week numbers (1 to 5)
+  const weeks = [1, 2, 3, 4, 5];
+  let boardHtml = '';
+
+  weeks.forEach(w => {
+    const weekCaps = filteredCaptions.filter(c => (c.week_number || 1) === w);
+    if (weekCaps.length === 0 && state.activeBoardWeek !== 'all') return;
+    if (weekCaps.length === 0 && w === 5 && !hasWeek5) return;
+
+    const cardsHtml = weekCaps.map(c => renderBoardPostCard(c)).join('');
+
+    boardHtml += `
+      <div class="board-week-column">
+        <div class="board-week-header">
+          <div class="week-heading">
+            <span class="week-pill">Week ${w}</span>
+            <span class="week-post-count">${weekCaps.length} ${weekCaps.length === 1 ? 'post' : 'posts'}</span>
+          </div>
+        </div>
+        <div class="board-week-cards">
+          ${cardsHtml || '<div class="empty-week-hint">No posts planned for this week.</div>'}
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = boardHtml;
+  attachBoardCardEvents(container);
+}
+
+function renderBoardPostCard(cap) {
+  const platform = cap.platform || 'General';
+  const hashtags = (cap.hashtags || []).map(h => (h.startsWith('#') ? h : `#${h}`)).join(' ');
+  const status = cap.status || 'draft';
+  const rawText = cap.caption_text || cap.text || '';
+  const currentV = cap.version_number || cap.current_version || (cap.version_history ? cap.version_history.length + 1 : 1);
+
+  // Source Type Badge
+  let sourceBadge = '<span class="badge-source badge-source-general">✨ Post</span>';
+  const sType = String(cap.source_type || '').toUpperCase();
+  if (sType.includes('EVENT') || sType.includes('USER')) {
+    sourceBadge = '<span class="badge-source badge-source-event">📌 Planned Event</span>';
+  } else if (sType.includes('OBSERVANCE') || sType.includes('HOLIDAY')) {
+    sourceBadge = '<span class="badge-source badge-source-observance">🗓️ Observance</span>';
+  } else if (sType.includes('NEWS')) {
+    sourceBadge = '<span class="badge-source badge-source-news">📰 Timely News</span>';
+  }
+
+  // Status Pill
+  let statusPill = `<span class="board-status-pill status-${status}">${status.replace('_', ' ')}</span>`;
+
+  return `
+    <div class="board-post-card" data-caption-id="${escapeHtml(cap.id)}" id="board-card-${escapeHtml(cap.id)}">
+      <div class="board-card-header">
+        <div class="board-card-badges">
+          ${sourceBadge}
+          <span class="platform-pill platform-${platform.toLowerCase()}">${escapeHtml(platform)}</span>
+          ${statusPill}
+        </div>
+        <div class="board-card-controls">
+          ${currentV > 1 ? `<span class="version-tag">v${currentV}</span>` : ''}
+          <button class="btn-card-toggle" data-id="${escapeHtml(cap.id)}" title="Expand/Collapse">▾</button>
+        </div>
+      </div>
+
+      <div class="board-card-concept">
+        <strong>${escapeHtml(cap.concept_title || 'Post Draft')}</strong>
+      </div>
+
+      <div class="board-card-content" id="board-content-${escapeHtml(cap.id)}">
+        <div class="board-text-body" id="board-text-${escapeHtml(cap.id)}">${formatMarkdown(rawText)}</div>
+        ${hashtags ? `<div class="board-hashtags" id="board-tags-${escapeHtml(cap.id)}">${escapeHtml(hashtags)}</div>` : ''}
+      </div>
+
+      <div class="board-card-actions">
+        <button class="btn-board-action btn-board-approve ${status === 'approved' ? 'action-active' : ''}" data-id="${escapeHtml(cap.id)}" title="Approve post draft">
+          ✓ Approve
+        </button>
+        <button class="btn-board-action btn-board-revision ${status === 'needs_revision' ? 'action-active' : ''}" data-id="${escapeHtml(cap.id)}" title="Flag for conversational revision">
+          ✏️ Needs Revision
+        </button>
+        <button class="btn-board-action btn-board-reject ${status === 'rejected' ? 'action-active' : ''}" data-id="${escapeHtml(cap.id)}" title="Reject draft">
+          🚫 Reject
+        </button>
+        <button class="btn-board-action btn-board-edit" data-id="${escapeHtml(cap.id)}" title="Direct edit">
+          Edit
+        </button>
+        <button class="btn-board-action btn-board-copy" data-id="${escapeHtml(cap.id)}" title="Copy text & hashtags">
+          📋 Copy
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function attachBoardCardEvents(parent) {
+  // Toggle collapse
+  parent.querySelectorAll('.btn-card-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = document.getElementById(`board-card-${btn.dataset.id}`);
+      if (card) {
+        card.classList.toggle('collapsed');
+        btn.textContent = card.classList.contains('collapsed') ? '▸' : '▾';
+      }
+    });
+  });
+
+  // Approve single
+  parent.querySelectorAll('.btn-board-approve').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await updateSingleCaptionStatus(btn.dataset.id, 'approved');
+    });
+  });
+
+  // Needs revision single
+  parent.querySelectorAll('.btn-board-revision').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await updateSingleCaptionStatus(btn.dataset.id, 'needs_revision');
+      showToast('Post flagged for revision. You can ask SoCo to adjust it in Chat!', 'info');
+    });
+  });
+
+  // Reject single
+  parent.querySelectorAll('.btn-board-reject').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await updateSingleCaptionStatus(btn.dataset.id, 'rejected');
+    });
+  });
+
+  // Edit single
+  parent.querySelectorAll('.btn-board-edit').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openCaptionEditor(btn.dataset.id);
+    });
+  });
+
+  // Copy single
+  parent.querySelectorAll('.btn-board-copy').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const textEl = document.getElementById(`board-text-${id}`);
+      const tagEl = document.getElementById(`board-tags-${id}`);
+      const copyContent = `${textEl ? textEl.innerText : ''}\n\n${tagEl ? tagEl.innerText : ''}`.trim();
+      navigator.clipboard.writeText(copyContent).then(() => {
+        showToast('Caption and hashtags copied to clipboard!', 'success');
+      }).catch(() => {
+        showToast('Failed to copy. Please copy manually.', 'warning');
+      });
+    });
+  });
+}
+
+async function updateSingleCaptionStatus(captionId, newStatus) {
+  try {
+    const updated = await api(`/captions/${captionId}/status`, {
+      method: 'POST',
+      body: JSON.stringify({ status: newStatus }),
+    });
+
+    const idx = state.captions.findIndex(c => c.id === captionId);
+    if (idx !== -1) {
+      state.captions[idx] = updated;
+    }
+
+    renderStrategyBoard(state.captions);
+    showToast(`Post status updated to "${newStatus.replace('_', ' ')}"!`, 'success');
+  } catch (err) {
+    showToast(`Status update failed: ${err.message}`, 'error');
+  }
+}
+
+async function handleBulkApproveCaptions() {
+  const pending = state.captions.filter(c => c.status !== 'approved');
+  if (pending.length === 0) {
+    showToast('All captions are already approved!', 'info');
+    return;
+  }
+
+  try {
+    const res = await api('/captions/bulk-status', {
+      method: 'POST',
+      body: JSON.stringify({
+        status: 'approved',
+        month: state.currentConversation?.month,
+        year: state.currentConversation?.year,
+      }),
+    });
+
+    showToast(`Bulk approved ${res.updated_count || pending.length} draft posts!`, 'success');
+    await loadCaptions();
+  } catch (err) {
+    showToast(`Bulk approval failed: ${err.message}`, 'error');
+  }
+}
+
 // ============================================================================
-// 9. Notification Center Drawer
+// 11. Notification Center Drawer
 // ============================================================================
 async function loadNotifications() {
   try {
@@ -907,20 +1533,34 @@ async function markNotificationRead(notifId) {
 }
 
 // ============================================================================
-// 10. View Switcher (Chat vs Captions vs News)
+// 12. View Switcher (Chat vs Board vs Captions vs News)
 // ============================================================================
 function switchToView(viewName) {
   state.activeView = viewName;
   document.querySelectorAll('.sidebar-link').forEach(btn => btn.classList.remove('active'));
 
-  if (viewName === 'chat') {
+  const chatPanel = document.getElementById('chat-panel');
+  const boardPanel = document.getElementById('strategy-board-panel');
+
+  if (viewName === 'board') {
+    document.getElementById('btn-view-board')?.classList.add('active');
+    chatPanel?.classList.add('hidden');
+    boardPanel?.classList.remove('hidden');
+    renderStrategyBoard(state.captions);
+  } else if (viewName === 'chat') {
     document.getElementById('btn-view-chat')?.classList.add('active');
+    boardPanel?.classList.add('hidden');
+    chatPanel?.classList.remove('hidden');
     loadCurrentConversation();
   } else if (viewName === 'captions') {
     document.getElementById('btn-view-captions')?.classList.add('active');
+    boardPanel?.classList.add('hidden');
+    chatPanel?.classList.remove('hidden');
     renderDedicatedCaptionsView();
   } else if (viewName === 'news') {
     document.getElementById('btn-view-news')?.classList.add('active');
+    boardPanel?.classList.add('hidden');
+    chatPanel?.classList.remove('hidden');
     renderDedicatedNewsView();
   }
 }
@@ -988,7 +1628,7 @@ function renderDedicatedNewsView() {
 }
 
 // ============================================================================
-// 11. Event Binding & Wire-Up
+// 13. Event Binding & Wire-Up
 // ============================================================================
 function bindEvents() {
   document.getElementById('brand-logo')?.addEventListener('click', () => {
@@ -999,13 +1639,77 @@ function bindEvents() {
     }
   });
 
-  // Demo buttons
+  // Mobile Drawer Toggle & Actions
+  const drawer = document.getElementById('mobile-nav-drawer');
+  document.getElementById('btn-mobile-menu')?.addEventListener('click', () => {
+    drawer?.classList.remove('hidden');
+  });
+  document.getElementById('btn-close-mobile-menu')?.addEventListener('click', () => {
+    drawer?.classList.add('hidden');
+  });
+
+  ['mob-link-how', 'mob-link-ind', 'mob-link-why'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', () => {
+      drawer?.classList.add('hidden');
+    });
+  });
+
+  document.getElementById('mob-btn-demo')?.addEventListener('click', () => {
+    drawer?.classList.add('hidden');
+    openModal('demo-modal');
+  });
+  document.getElementById('mob-btn-signup')?.addEventListener('click', async () => {
+    drawer?.classList.add('hidden');
+    await prefillSampleInvitation();
+    setAuthModalTab('signup');
+    openModal('auth-modal');
+  });
+  document.getElementById('mob-btn-login')?.addEventListener('click', () => {
+    drawer?.classList.add('hidden');
+    setAuthModalTab('login');
+    openModal('auth-modal');
+  });
+
+  // 9-Industry Selector & Quick Chips
+  const indSelect = document.getElementById('homepage-industry-select');
+  if (indSelect) {
+    indSelect.addEventListener('change', (e) => {
+      updateIndustryShowcase(e.target.value);
+    });
+  }
+
+  document.querySelectorAll('.ind-chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ind = btn.dataset.industry;
+      if (ind) {
+        updateIndustryShowcase(ind);
+      }
+    });
+  });
+
+  // Dynamic Showcase Demo & Beta Buttons
+  document.getElementById('btn-showcase-demo')?.addEventListener('click', (e) => {
+    const ind = e.currentTarget.dataset.industry || state.selectedIndustry || 'construction_civil_engineering';
+    launchDemoWorkspace(ind);
+  });
+
+  document.getElementById('btn-showcase-signup')?.addEventListener('click', async () => {
+    const regIndSelect = document.getElementById('reg-industry');
+    if (regIndSelect) {
+      regIndSelect.value = state.selectedIndustry || 'construction_civil_engineering';
+    }
+    await prefillSampleInvitation();
+    setAuthModalTab('signup');
+    openModal('auth-modal');
+  });
+
+  // Global Demo buttons
   document.getElementById('btn-nav-demo')?.addEventListener('click', () => openModal('demo-modal'));
   document.getElementById('hero-try-demo-btn')?.addEventListener('click', () => openModal('demo-modal'));
   document.getElementById('btn-modal-quick-demo')?.addEventListener('click', () => openModal('demo-modal'));
   document.getElementById('btn-close-demo')?.addEventListener('click', () => closeModal('demo-modal'));
 
-  // Demo modal pick buttons
+  // Demo modal pick buttons (all 9 industries)
   document.querySelectorAll('.demo-pick-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const ind = btn.dataset.industry;
@@ -1013,44 +1717,39 @@ function bindEvents() {
     });
   });
 
-  // Hero Actions
+  // Hero Actions (Request Beta Access)
   document.getElementById('hero-get-started-btn')?.addEventListener('click', () => {
-    document.getElementById('industries-selection')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('beta-signup')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('landing-beta-email')?.focus();
   });
+
+  // Bottom Beta Signup Form
+  const betaForm = document.getElementById('landing-beta-form');
+  if (betaForm) {
+    betaForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const emailInput = document.getElementById('landing-beta-email');
+      const feedbackEl = document.getElementById('landing-beta-feedback');
+      const email = emailInput?.value.trim();
+      if (!email) return;
+
+      if (feedbackEl) {
+        feedbackEl.textContent = `🎉 Thank you! Beta access requested for ${email}. Complete your profile below.`;
+        feedbackEl.classList.remove('hidden');
+      }
+
+      const regEmail = document.getElementById('reg-email');
+      if (regEmail) regEmail.value = email;
+      await prefillSampleInvitation();
+      setAuthModalTab('signup');
+      openModal('auth-modal');
+    });
+  }
 
   // Trio feature cards
   document.getElementById('trio-content-ideas')?.addEventListener('click', () => openModal('demo-modal'));
   document.getElementById('trio-ai-chat')?.addEventListener('click', () => openModal('demo-modal'));
   document.getElementById('trio-industry-news')?.addEventListener('click', () => openModal('demo-modal'));
-
-  // 4 Industry Cards
-  document.querySelectorAll('.industry-card').forEach(card => {
-    card.addEventListener('click', async (e) => {
-      // If clicked specific demo button inside card, don't trigger signup modal
-      if (e.target.classList.contains('btn-ind-demo')) return;
-
-      const industry = card.dataset.industry;
-      state.selectedIndustry = industry;
-      
-      const regIndSelect = document.getElementById('reg-industry');
-      if (regIndSelect) {
-        regIndSelect.value = industry;
-      }
-
-      await prefillSampleInvitation();
-      setAuthModalTab('signup');
-      openModal('auth-modal');
-    });
-  });
-
-  // Per-industry demo buttons on cards
-  document.querySelectorAll('.btn-ind-demo').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const ind = btn.dataset.industry;
-      launchDemoWorkspace(ind);
-    });
-  });
 
   // Top Nav Buttons
   document.getElementById('btn-nav-signup')?.addEventListener('click', async () => {
@@ -1118,6 +1817,9 @@ function bindEvents() {
   });
 
   // Header Quick Buttons
+  document.getElementById('btn-switch-to-board')?.addEventListener('click', () => switchToView('board'));
+  document.getElementById('btn-switch-to-chat')?.addEventListener('click', () => switchToView('chat'));
+
   document.getElementById('btn-find-news')?.addEventListener('click', () => {
     handleSendMessage('Please discover recent industry news and timely announcements for our location.');
   });
@@ -1126,10 +1828,46 @@ function bindEvents() {
     handleSendMessage('What upcoming observances or awareness themes should we highlight this month?');
   });
 
+  // Strategy Board Controls
+  document.getElementById('btn-bulk-approve')?.addEventListener('click', handleBulkApproveCaptions);
+
+  // Strategy Board Week Tabs
+  document.querySelectorAll('.board-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.board-tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      state.activeBoardWeek = btn.dataset.week || 'all';
+      renderStrategyBoard(state.captions);
+    });
+  });
+
+  // News Platform Modal Controls
+  document.getElementById('btn-close-news-modal')?.addEventListener('click', () => closeModal('news-platform-modal'));
+  document.getElementById('btn-cancel-news-modal')?.addEventListener('click', () => closeModal('news-platform-modal'));
+
+  document.getElementById('form-news-platforms')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const articleId = document.getElementById('modal-article-id')?.value;
+    const checked = Array.from(document.querySelectorAll('#form-news-platforms input[name="news-platform"]:checked'))
+      .map(cb => cb.value);
+
+    if (checked.length === 0) {
+      showToast('Please select at least one social media platform.', 'warning');
+      return;
+    }
+
+    closeModal('news-platform-modal');
+    finalizeNewsPlatforms(articleId, checked);
+  });
+
   // Notification Bell & Drawer
   document.getElementById('notif-bell')?.addEventListener('click', () => {
-    const drawer = document.getElementById('notif-drawer');
-    drawer?.classList.toggle('hidden');
+    const notifDrawer = document.getElementById('notif-drawer');
+    notifDrawer?.classList.toggle('hidden');
   });
 
   document.getElementById('btn-close-notif')?.addEventListener('click', () => {
@@ -1138,6 +1876,7 @@ function bindEvents() {
 
   // Sidebar Links Switcher
   document.getElementById('btn-view-chat')?.addEventListener('click', () => switchToView('chat'));
+  document.getElementById('btn-view-board')?.addEventListener('click', () => switchToView('board'));
   document.getElementById('btn-view-captions')?.addEventListener('click', () => switchToView('captions'));
   document.getElementById('btn-view-news')?.addEventListener('click', () => switchToView('news'));
 
@@ -1355,7 +2094,9 @@ async function handleCaptionEditSubmit(e) {
       state.captions[idx] = updated;
     }
 
-    if (state.activeView === 'chat') {
+    if (state.activeView === 'board') {
+      renderStrategyBoard(state.captions);
+    } else if (state.activeView === 'chat') {
       await loadCurrentConversation();
     } else {
       renderDedicatedCaptionsView();
@@ -1376,7 +2117,7 @@ function formatTime(isoStr) {
 }
 
 // ============================================================================
-// 12. App Bootstrap
+// 14. App Bootstrap
 // ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
   initApp();

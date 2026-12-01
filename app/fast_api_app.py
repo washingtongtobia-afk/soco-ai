@@ -85,6 +85,8 @@ app.include_router(gateway_router)
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.frontend_v42 import register_v42_frontend_routes
+
 frontend_dir = os.path.join(AGENT_DIR, "frontend")
 if os.path.isdir(frontend_dir):
     app.mount("/frontend-static", StaticFiles(directory=frontend_dir), name="frontend_static")
@@ -97,7 +99,12 @@ if os.path.isdir(frontend_dir):
         r for r in app.router.routes
         if not (getattr(r, "path", None) == "/" and getattr(r, "name", None) == "redirect_root_to_dev_ui")
     ]
-    app.add_api_route("/", serve_soco_frontend, methods=["GET"], name="serve_soco_frontend_root")
+
+    # Phase 1 SoCo V4.2 Integration: serve all 12 approved V4.2 pages and assets
+    # directly from frontend/soco-v4.2/ while preserving legacy /soco and /app routes.
+    v42_registered = register_v42_frontend_routes(app, frontend_dir)
+    if not v42_registered:
+        app.add_api_route("/", serve_soco_frontend, methods=["GET"], name="serve_soco_frontend_root")
     app.add_api_route("/soco", serve_soco_frontend, methods=["GET"], name="serve_soco_frontend")
     app.add_api_route("/app", serve_soco_frontend, methods=["GET"], name="serve_soco_frontend_app")
 
